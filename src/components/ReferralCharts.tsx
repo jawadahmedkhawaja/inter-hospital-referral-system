@@ -48,10 +48,7 @@ export default function ReferralCharts({ incoming, outgoing }: ReferralChartsPro
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Referrals by Urgency</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Incoming vs. outgoing clinical priority</p>
-        </div>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Referrals by Urgency</h2>
 
         <div className="mt-5 flex items-end justify-around gap-4 h-36 pt-4 border-b border-slate-100 dark:border-slate-800 pb-2">
           {urgencyCounts.map(({ key, inCount, outCount }) => {
@@ -93,10 +90,7 @@ export default function ReferralCharts({ incoming, outgoing }: ReferralChartsPro
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Incoming by Department</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Destination departments preparing admissions</p>
-        </div>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Incoming by Department</h2>
 
         <div className="mt-4 space-y-3 flex-1 flex flex-col justify-center">
           {deptStats.length === 0 ? (
@@ -124,10 +118,7 @@ export default function ReferralCharts({ incoming, outgoing }: ReferralChartsPro
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Notification Delivery Rate</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Outgoing referral alert reliability</p>
-        </div>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Notification Delivery Rate</h2>
 
         <div className="mt-4 flex items-center justify-center gap-6 flex-1">
           <div className="relative w-24 h-24 flex items-center justify-center">

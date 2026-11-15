@@ -241,9 +241,7 @@ export default function NewReferralPage() {
             className={inputClass(!!err)}
           />
         )}
-        <p id={`${field}-hint`} className={`text-[11px] mt-1 ${err ? "text-rose-600 font-medium" : "text-slate-500 dark:text-slate-400"}`}>
-          {err ?? rule.hint}
-        </p>
+        {err && <p id={`${field}-hint`} className="text-[11px] mt-1 text-rose-600 font-medium">{err}</p>}
       </div>
     );
   };
@@ -296,7 +294,7 @@ export default function NewReferralPage() {
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <form onSubmit={submit} noValidate className="space-y-6">
-        <Section title="1. Designated Receiving Hospital" subtitle="Select the hospital and department responsible for admitting the patient.">
+        <Section title="1. Receiving Hospital & Department">
           {selectField(
             "receiving_hospital_id",
             "Receiving hospital",
@@ -314,15 +312,15 @@ export default function NewReferralPage() {
             "urgency",
             "Urgency",
             [
-              { value: "EMERGENCY", label: "Emergency — immediate threat to life or limb" },
-              { value: "URGENT", label: "Urgent — needs care within hours" },
-              { value: "ROUTINE", label: "Routine — planned transfer" },
+              { value: "EMERGENCY", label: "Emergency" },
+              { value: "URGENT", label: "Urgent" },
+              { value: "ROUTINE", label: "Routine" },
             ],
             "Select urgency…"
           )}
         </Section>
 
-        <Section title="2. Patient Identification" subtitle="Demographics and emergency contact details.">
+        <Section title="2. Patient Details">
           {textField("patient_name")}
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -357,13 +355,13 @@ export default function NewReferralPage() {
           {textField("national_id_or_mrn")}
         </Section>
 
-        <Section title="3. Clinical Presentation" subtitle="Presenting condition, reason for transfer, and vital signs.">
+        <Section title="3. Clinical Presentation">
           {textField("presenting_condition", true)}
           {textField("referral_reason", true)}
-          {textField("clinical_details", true, "BP, HR, SpO2, RR, Temp, GCS, key examination findings")}
+          {textField("clinical_details", true, "BP, HR, SpO2, RR, Temp, GCS")}
         </Section>
 
-        <Section title="4. Treatment Provided Before Referral" subtitle="Shared with the receiving hospital for continuity of care.">
+        <Section title="4. Pre-Referral Treatment">
           {textField("investigations_done", true)}
           {textField("medications_given", true)}
           {textField("procedures_performed", true)}

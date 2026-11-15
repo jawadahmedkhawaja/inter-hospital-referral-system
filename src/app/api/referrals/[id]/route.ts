@@ -34,8 +34,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     });
     return NextResponse.json(
       {
-        error:
-          "Access denied. Referrals are visible only to the referring hospital, the designated receiving hospital, and the Network Administrator. This attempt has been logged.",
+        error: "You do not have permission to view this referral.",
       },
       { status: 403 }
     );
@@ -121,7 +120,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       actorHospitalId: user.hospital_id,
       actorIncharge: user.incharge,
       targetId: id,
-      details: `Escalation exception recorded under the approved escalation policy: "${reason}"`,
+      details: `Escalation exception recorded: "${reason}"`,
     });
 
     return NextResponse.json({

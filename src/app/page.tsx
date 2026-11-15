@@ -73,12 +73,7 @@ export default function DashboardPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Network Referral Overview</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Full system-wide patient referrals, clinical records, and admission activity across all network hospitals.
-            </p>
-          </div>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Network Overview</h1>
           <Link
             href="/admin"
             className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition"

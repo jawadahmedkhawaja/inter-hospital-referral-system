@@ -476,7 +476,7 @@ export function seedDatabase(db: DatabaseSync): void {
         inv: "12-lead ECG: ST elevation >3 mm in V1-V4. Troponin-I 4.8 ng/mL.",
         meds: "Aspirin 300 mg PO, Ticagrelor 180 mg PO, Heparin 5000 IU IV, Morphine 4 mg IV.",
         proc: "Bilateral 18G IV cannulation, continuous cardiac monitoring, O2 therapy.",
-        notes: "Stabilized for cardiac ambulance transfer under designated-hospital admission policy.",
+        notes: "Stabilized for cardiac ambulance transfer.",
         by: "Dr. Sarah Ahmed",
         fromName: "City General Hospital",
         toName: "Metro Cardiac & Neuro Institute",
