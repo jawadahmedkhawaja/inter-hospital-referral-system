@@ -66,11 +66,219 @@ export function Alert({
   );
 }
 
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div className={`animate-pulse rounded-xl bg-slate-200/80 dark:bg-slate-800/80 ${className}`} />;
+}
+
+export function DashboardContentSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard data">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex items-center justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-7 w-14" />
+            </div>
+            <Skeleton className="h-10 w-10 rounded-xl" />
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <Skeleton className="h-4 w-36" />
+          <div className="flex items-end justify-around gap-4 h-36 pt-4">
+            <Skeleton className="h-24 w-12 rounded-t-md" />
+            <Skeleton className="h-16 w-12 rounded-t-md" />
+            <Skeleton className="h-20 w-12 rounded-t-md" />
+          </div>
+        </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <Skeleton className="h-4 w-40" />
+          <div className="space-y-3 pt-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="flex justify-between">
+                  <Skeleton className="h-3 w-36" />
+                  <Skeleton className="h-3 w-6" />
+                </div>
+                <Skeleton className="h-2.5 w-full rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <Skeleton className="h-4 w-44" />
+          <div className="flex items-center justify-center gap-6 py-4">
+            <Skeleton className="w-24 h-24 rounded-full" />
+            <div className="space-y-2.5">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-32 rounded-xl" />
+            <Skeleton className="h-9 w-32 rounded-xl" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-56 rounded-xl" />
+            <Skeleton className="h-9 w-36 rounded-xl" />
+          </div>
+        </div>
+        <div className="divide-y divide-slate-200 dark:divide-slate-800">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="p-5 flex items-center justify-between gap-4">
+              <div className="space-y-2.5 flex-1">
+                <div className="flex items-center gap-2.5">
+                  <Skeleton className="h-6 w-36 rounded-lg" />
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                  <Skeleton className="h-4 w-40" />
+                </div>
+                <Skeleton className="h-3.5 w-3/4" />
+                <div className="flex gap-4">
+                  <Skeleton className="h-3 w-44" />
+                  <Skeleton className="h-3 w-32" />
+                </div>
+              </div>
+              <Skeleton className="h-5 w-5 rounded-md" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PageLoading({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-      <div className="w-7 h-7 rounded-full border-2 border-teal-600 border-t-transparent animate-spin" />
-      <span>{label}</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6" aria-busy="true" aria-label={label}>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="h-5 w-20 rounded-md" />
+            <Skeleton className="h-6 w-56" />
+          </div>
+          <Skeleton className="h-4 w-72" />
+        </div>
+        <Skeleton className="h-10 w-44 rounded-xl" />
+      </div>
+      <DashboardContentSkeleton />
+    </div>
+  );
+}
+
+export function ReferralDetailSkeleton() {
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5" aria-busy="true" aria-label="Loading referral details">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-9 w-40 rounded-xl" />
+      </div>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="p-6 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+          <Skeleton className="h-3.5 w-48" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-7 w-52" />
+            <Skeleton className="h-5 w-24 rounded-full" />
+          </div>
+          <Skeleton className="h-3.5 w-64" />
+        </div>
+        <div className="grid md:grid-cols-2 gap-px bg-slate-200 dark:bg-slate-800">
+          {[0, 1].map((i) => (
+            <div key={i} className="p-6 bg-white dark:bg-slate-900 space-y-3">
+              <Skeleton className="h-3.5 w-40" />
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-4 w-56" />
+              <Skeleton className="h-4 w-36" />
+            </div>
+          ))}
+        </div>
+        <div className="p-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <Skeleton className="h-3.5 w-24" />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="space-y-1.5">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            ))}
+          </div>
+        </div>
+        {[0, 1].map((section) => (
+          <div key={section} className="p-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+            <Skeleton className="h-3.5 w-44" />
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-36" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ReferralFormSkeleton() {
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6" aria-busy="true" aria-label="Loading referral form">
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-7 w-52" />
+        <Skeleton className="h-4 w-72" />
+      </div>
+      {[0, 1, 2, 3].map((s) => (
+        <div key={s} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
+          <Skeleton className="h-4 w-48" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </div>
+            <div className="space-y-1.5">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AdminContentSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Loading hospital and audit records">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-5 w-20 rounded-md" />
+                <Skeleton className="h-5 w-48" />
+              </div>
+              <Skeleton className="h-3.5 w-64" />
+            </div>
+            <Skeleton className="h-8 w-28 rounded-xl" />
+          </div>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Skeleton className="h-6 w-28 rounded-md" />
+            <Skeleton className="h-6 w-32 rounded-md" />
+            <Skeleton className="h-6 w-24 rounded-md" />
+            <Skeleton className="h-6 w-36 rounded-md" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

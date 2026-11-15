@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Plus, Save, Trash2, X } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { Alert, PageLoading, formatDateTime } from "@/components/ui";
+import { AdminContentSkeleton, Alert, formatDateTime } from "@/components/ui";
 import type { AuditLogRecord, DepartmentRecord, PublicHospital } from "@/lib/db";
 
 interface Hospital extends PublicHospital {
@@ -59,7 +59,13 @@ export default function AdminPage() {
     if (user) load();
   }, [user, load]);
 
-  if (!user) return <PageLoading />;
+  if (!user) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <AdminContentSkeleton />
+      </div>
+    );
+  }
   const isAdmin = user.role === "NETWORK_ADMIN";
 
   const run = async (payload: Record<string, unknown>, success: string) => {
@@ -108,7 +114,7 @@ export default function AdminPage() {
       </div>
 
       {!data ? (
-        !loadError && <PageLoading />
+        !loadError && <AdminContentSkeleton />
       ) : tab === "HOSPITALS" ? (
         <div className="space-y-4">
           {isAdmin && <CreateHospitalForm onCreate={(p) => run({ action: "CREATE_HOSPITAL", ...p }, "Hospital created.")} />}

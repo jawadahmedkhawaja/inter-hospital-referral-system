@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, BellRing, Building2, ChevronRight, Clock, FilePlus2, FileText, Search } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { Alert, PageLoading, UrgencyBadge, formatDateTime } from "@/components/ui";
+import { Alert, DashboardContentSkeleton, PageLoading, UrgencyBadge, formatDateTime } from "@/components/ui";
 import ReferralCharts from "@/components/ReferralCharts";
 import type { ReferralFullView } from "@/lib/db";
 
@@ -84,7 +84,7 @@ export default function DashboardPage() {
 
         {error && <Alert tone="error">{error}</Alert>}
         {!allReferrals ? (
-          <PageLoading />
+          <DashboardContentSkeleton />
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -253,63 +253,65 @@ export default function DashboardPage() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat label="Incoming for Admission" value={incoming.length} icon={<ArrowDownLeft className="w-4 h-4 text-teal-600 dark:text-teal-400" />} accent="bg-teal-500/10" />
-        <Stat
-          label="High-Priority Incoming"
-          value={incoming.filter((r) => r.urgency !== "ROUTINE").length}
-          icon={<BellRing className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
-          accent="bg-rose-500/10"
-        />
-        <Stat label="Outgoing Submitted" value={outgoing.length} icon={<ArrowUpRight className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />} accent="bg-indigo-500/10" />
-        <Stat
-          label="Outgoing Notified"
-          value={`${outgoing.length - failedOutgoing.length}/${outgoing.length}`}
-          icon={<BellRing className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
-          accent="bg-emerald-500/10"
-        />
-      </div>
-
-      {hospitalData && <ReferralCharts incoming={incoming} outgoing={outgoing} />}
-
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
-          <div className="flex gap-2">
-            <TabButton active={tab === "INCOMING"} onClick={() => setTab("INCOMING")}>
-              <ArrowDownLeft className="w-4 h-4" /> Incoming ({incoming.length})
-            </TabButton>
-            <TabButton active={tab === "OUTGOING"} onClick={() => setTab("OUTGOING")}>
-              <ArrowUpRight className="w-4 h-4" /> Outgoing ({outgoing.length})
-            </TabButton>
+      {!hospitalData ? (
+        <DashboardContentSkeleton />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Stat label="Incoming for Admission" value={incoming.length} icon={<ArrowDownLeft className="w-4 h-4 text-teal-600 dark:text-teal-400" />} accent="bg-teal-500/10" />
+            <Stat
+              label="High-Priority Incoming"
+              value={incoming.filter((r) => r.urgency !== "ROUTINE").length}
+              icon={<BellRing className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
+              accent="bg-rose-500/10"
+            />
+            <Stat label="Outgoing Submitted" value={outgoing.length} icon={<ArrowUpRight className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />} accent="bg-indigo-500/10" />
+            <Stat
+              label="Outgoing Notified"
+              value={`${outgoing.length - failedOutgoing.length}/${outgoing.length}`}
+              icon={<BellRing className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+              accent="bg-emerald-500/10"
+            />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search reference, patient, department…"
-                aria-label="Search referrals"
-                className="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white w-64 outline-none focus:border-teal-600"
-              />
+
+          <ReferralCharts incoming={incoming} outgoing={outgoing} />
+
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+              <div className="flex gap-2">
+                <TabButton active={tab === "INCOMING"} onClick={() => setTab("INCOMING")}>
+                  <ArrowDownLeft className="w-4 h-4" /> Incoming ({incoming.length})
+                </TabButton>
+                <TabButton active={tab === "OUTGOING"} onClick={() => setTab("OUTGOING")}>
+                  <ArrowUpRight className="w-4 h-4" /> Outgoing ({outgoing.length})
+                </TabButton>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search reference, patient, department…"
+                    aria-label="Search referrals"
+                    className="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white w-64 outline-none focus:border-teal-600"
+                  />
+                </div>
+                <select
+                  value={urgency}
+                  onChange={(e) => setUrgency(e.target.value)}
+                  aria-label="Filter by urgency"
+                  className="px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:border-teal-600"
+                >
+                  <option value="ALL">All urgency levels</option>
+                  <option value="EMERGENCY">Emergency</option>
+                  <option value="URGENT">Urgent</option>
+                  <option value="ROUTINE">Routine</option>
+                </select>
+              </div>
             </div>
-            <select
-              value={urgency}
-              onChange={(e) => setUrgency(e.target.value)}
-              aria-label="Filter by urgency"
-              className="px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:border-teal-600"
-            >
-              <option value="ALL">All urgency levels</option>
-              <option value="EMERGENCY">Emergency</option>
-              <option value="URGENT">Urgent</option>
-              <option value="ROUTINE">Routine</option>
-            </select>
-          </div>
-        </div>
 
-        {!hospitalData ? (
-          <PageLoading />
-        ) : filtered.length === 0 ? (
+            {filtered.length === 0 ? (
           <div className="p-12 text-center">
             <FileText className="w-8 h-8 text-slate-400 mx-auto" />
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
@@ -371,7 +373,9 @@ export default function DashboardPage() {
             })}
           </ul>
         )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

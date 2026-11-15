@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lock, Mail } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { Alert } from "@/components/ui";
+import { Alert, Skeleton } from "@/components/ui";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function LoginPage() {
@@ -119,7 +119,16 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {demoAccounts.length > 0 && (
+          {!session ? (
+            <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+              <Skeleton className="h-3 w-24" />
+              <div className="flex flex-wrap gap-1.5">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-7 w-28 rounded-lg" />
+                ))}
+              </div>
+            </div>
+          ) : demoAccounts.length > 0 && (
             <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5">
                 Quick Sign-In

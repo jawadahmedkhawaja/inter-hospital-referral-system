@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { Alert, PageLoading, formatDateTime } from "@/components/ui";
+import { Alert, ReferralFormSkeleton, formatDateTime } from "@/components/ui";
 import { TEXT_RULES, validateReferralInput, type ReferralField, type ValidationIssue } from "@/lib/validation";
 
 interface ReceivingOption {
@@ -78,7 +78,7 @@ export default function NewReferralPage() {
     [options, form.receiving_hospital_id]
   );
 
-  if (!user || user.role !== "HOSPITAL_INCHARGE") return <PageLoading />;
+  if (!user || user.role !== "HOSPITAL_INCHARGE" || !options) return <ReferralFormSkeleton />;
 
   const set = (field: ReferralField, value: string) => {
     setForm((f) => ({

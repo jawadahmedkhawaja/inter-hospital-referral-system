@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Lock, Printer, ShieldAlert } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { Alert, PageLoading, UrgencyBadge, formatDateTime } from "@/components/ui";
+import { Alert, ReferralDetailSkeleton, UrgencyBadge, formatDateTime } from "@/components/ui";
 import type { ReferralFullView } from "@/lib/db";
 
 export default function ReferralDetailPage() {
@@ -48,7 +48,7 @@ export default function ReferralDetailPage() {
     if (user) load();
   }, [user, load]);
 
-  if (!user) return <PageLoading />;
+  if (!user) return <ReferralDetailSkeleton />;
 
   if (denied) {
     return (
@@ -71,7 +71,7 @@ export default function ReferralDetailPage() {
     );
   }
 
-  if (!referral) return <PageLoading label="Loading referral…" />;
+  if (!referral) return <ReferralDetailSkeleton />;
 
   const isReceiving = viewer === "RECEIVING";
   const isReferring = viewer === "REFERRING";
