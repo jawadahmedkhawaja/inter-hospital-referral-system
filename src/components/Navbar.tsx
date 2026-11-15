@@ -124,7 +124,7 @@ export default function Navbar() {
               navLink("/referrals/new", "New Referral", <FilePlus2 className="w-4 h-4" />, pathname === "/referrals/new")}
             {navLink(
               "/admin",
-              "Network & Audit",
+              isAdmin ? "Network & Audit" : "My Hospital & Logs",
               <ShieldCheck className="w-4 h-4" />,
               pathname.startsWith("/admin")
             )}
@@ -228,7 +228,7 @@ export default function Navbar() {
       <nav className="md:hidden flex items-center gap-1 px-4 pb-2 overflow-x-auto">
         {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-4 h-4" />, pathname === "/")}
         {!isAdmin && navLink("/referrals/new", "New Referral", <FilePlus2 className="w-4 h-4" />, pathname === "/referrals/new")}
-        {navLink("/admin", "Network & Audit", <ShieldCheck className="w-4 h-4" />, pathname.startsWith("/admin"))}
+        {navLink("/admin", isAdmin ? "Network & Audit" : "My Hospital & Logs", <ShieldCheck className="w-4 h-4" />, pathname.startsWith("/admin"))}
       </nav>
     </header>
   );

@@ -21,9 +21,10 @@ export async function GET() {
   if (!user) return bad("Authentication required.", 401);
 
   const isAdmin = user.role === "NETWORK_ADMIN";
+  const allHospitals = getHospitalsWithDepartments(isAdmin ? {} : { activeOnly: true, inchargeOnly: true });
   return NextResponse.json({
     role: user.role,
-    hospitals: getHospitalsWithDepartments(isAdmin ? {} : { activeOnly: true, inchargeOnly: true }),
+    hospitals: isAdmin ? allHospitals : allHospitals.filter((h) => h.hospital_id === user.hospital_id),
     auditLogs: isAdmin ? getAuditLogs(300) : getAuditLogs(150, user.hospital_id),
   });
 }

@@ -6,7 +6,7 @@ import { ArrowDownLeft, ArrowUpRight, BellRing, Building2, ChevronRight, Clock, 
 import { useSession } from "@/components/useSession";
 import { Alert, PageLoading, UrgencyBadge, formatDateTime } from "@/components/ui";
 import ReferralCharts from "@/components/ReferralCharts";
-import type { ReferralFullView, ReferralRegisterEntry } from "@/lib/db";
+import type { ReferralFullView } from "@/lib/db";
 
 interface HospitalData {
   incomingReferrals: ReferralFullView[];
@@ -16,7 +16,7 @@ interface HospitalData {
 export default function DashboardPage() {
   const { user } = useSession(true);
   const [hospitalData, setHospitalData] = useState<HospitalData | null>(null);
-  const [register, setRegister] = useState<ReferralRegisterEntry[] | null>(null);
+  const [allReferrals, setAllReferrals] = useState<ReferralFullView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"INCOMING" | "OUTGOING">("INCOMING");
   const [query, setQuery] = useState("");
@@ -28,7 +28,7 @@ export default function DashboardPage() {
       if (!res.ok) throw new Error((await res.json()).error ?? "Failed to load referrals.");
       const data = await res.json();
       if (data.role === "NETWORK_ADMIN") {
-        setRegister(data.register ?? []);
+        setAllReferrals(data.allReferrals ?? []);
       } else {
         setHospitalData({
           incomingReferrals: data.incomingReferrals ?? [],
@@ -51,13 +51,32 @@ export default function DashboardPage() {
   if (!user) return <PageLoading />;
 
   if (user.role === "NETWORK_ADMIN") {
+    const adminQuery = query.trim().toLowerCase();
+    const filteredAdmin = (allReferrals ?? []).filter(
+      (r) =>
+        (urgency === "ALL" || r.urgency === urgency) &&
+        (!adminQuery ||
+          [
+            r.referral_id,
+            r.patient_name,
+            r.patient_mrn ?? "",
+            r.referring_hospital_name,
+            r.receiving_hospital_name,
+            r.destination_department_name,
+            r.presenting_condition,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(adminQuery))
+    );
+
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">Network Referral Overview</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Transfer activity across the hospital network. Patient clinical details are visible only to the referring and receiving hospitals.
+              Full system-wide patient referrals, clinical records, and admission activity across all network hospitals.
             </p>
           </div>
           <Link
@@ -69,84 +88,125 @@ export default function DashboardPage() {
         </div>
 
         {error && <Alert tone="error">{error}</Alert>}
-        {!register ? (
+        {!allReferrals ? (
           <PageLoading />
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <Stat
                 label="Total Network Referrals"
-                value={register.length}
+                value={allReferrals.length}
                 icon={<ArrowDownLeft className="w-4 h-4 text-teal-600 dark:text-teal-400" />}
                 accent="bg-teal-500/10"
               />
               <Stat
                 label="Emergency & Urgent"
-                value={register.filter((r) => r.urgency !== "ROUTINE").length}
+                value={allReferrals.filter((r) => r.urgency !== "ROUTINE").length}
                 icon={<BellRing className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
                 accent="bg-rose-500/10"
               />
               <Stat
                 label="Notifications Delivered"
-                value={`${register.filter((r) => r.notification_delivered).length}/${register.length}`}
+                value={`${allReferrals.filter((r) => r.notification_delivered).length}/${allReferrals.length}`}
                 icon={<ArrowUpRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
                 accent="bg-emerald-500/10"
               />
               <Stat
                 label="Escalation Exceptions"
-                value={register.filter((r) => r.has_escalation).length}
+                value={allReferrals.filter((r) => !!r.escalation_exception_reason).length}
                 icon={<FileText className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
                 accent="bg-amber-500/10"
               />
             </div>
 
-            <ReferralCharts incoming={register} outgoing={register} />
+            <ReferralCharts incoming={allReferrals} outgoing={allReferrals} />
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 text-left border-b border-slate-200 dark:border-slate-800">
-                <tr>
-                  <th className="px-4 py-3.5">Reference</th>
-                  <th className="px-4 py-3.5">Submitted</th>
-                  <th className="px-4 py-3.5">Urgency</th>
-                  <th className="px-4 py-3.5">Referring Hospital</th>
-                  <th className="px-4 py-3.5">Designated Hospital → Department</th>
-                  <th className="px-4 py-3.5">Notification</th>
-                  <th className="px-4 py-3.5">Escalation</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {register.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-slate-500">No referrals recorded yet.</td>
-                  </tr>
-                )}
-                {register.map((r) => (
-                  <tr key={r.referral_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold">{r.referral_id}</td>
-                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">{formatDateTime(r.referral_date)}</td>
-                    <td className="px-4 py-3"><UrgencyBadge urgency={r.urgency} /></td>
-                    <td className="px-4 py-3 text-xs font-medium">{r.referring_hospital_name}</td>
-                    <td className="px-4 py-3 text-xs">
-                      <span className="font-medium">{r.receiving_hospital_name}</span> → {r.destination_department_name}
-                    </td>
-                    <td className="px-4 py-3 text-xs">
-                      {r.notification_delivered ? (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-medium">Delivered</span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-medium">Failed</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-xs">
-                      {r.has_escalation ? (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-medium">Recorded</span>
-                      ) : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3 sm:items-center justify-between bg-slate-50/50 dark:bg-slate-800/30">
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  All Network Referrals ({filteredAdmin.length})
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search patient, reference, hospital…"
+                      aria-label="Search referrals"
+                      className="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-teal-600 outline-none w-56"
+                    />
+                  </div>
+                  <select
+                    value={urgency}
+                    onChange={(e) => setUrgency(e.target.value)}
+                    aria-label="Filter by urgency"
+                    className="px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  >
+                    <option value="ALL">All urgencies</option>
+                    <option value="EMERGENCY">Emergency</option>
+                    <option value="URGENT">Urgent</option>
+                    <option value="ROUTINE">Routine</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 text-left border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th className="px-4 py-3.5">Reference</th>
+                      <th className="px-4 py-3.5">Patient</th>
+                      <th className="px-4 py-3.5">Urgency</th>
+                      <th className="px-4 py-3.5">Referring Hospital</th>
+                      <th className="px-4 py-3.5">Designated Hospital → Department</th>
+                      <th className="px-4 py-3.5">Submitted</th>
+                      <th className="px-4 py-3.5">Notification</th>
+                      <th className="px-4 py-3.5 text-right">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredAdmin.length === 0 && (
+                      <tr>
+                        <td colSpan={8} className="px-4 py-10 text-center text-slate-500">No matching referrals found.</td>
+                      </tr>
+                    )}
+                    {filteredAdmin.map((r) => (
+                      <tr key={r.referral_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <td className="px-4 py-3 font-mono text-xs font-semibold">{r.referral_id}</td>
+                        <td className="px-4 py-3">
+                          <div className="text-xs font-semibold text-slate-900 dark:text-white">{r.patient_name}</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {r.patient_age}y · {r.patient_gender}{r.patient_mrn ? ` · ${r.patient_mrn}` : ""}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3"><UrgencyBadge urgency={r.urgency} /></td>
+                        <td className="px-4 py-3 text-xs font-medium">{r.referring_hospital_name}</td>
+                        <td className="px-4 py-3 text-xs">
+                          <span className="font-medium">{r.receiving_hospital_name}</span> → {r.destination_department_name}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">{formatDateTime(r.referral_date)}</td>
+                        <td className="px-4 py-3 text-xs">
+                          {r.notification_delivered ? (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-medium">Delivered</span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-medium">Failed</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Link
+                            href={`/referrals/${encodeURIComponent(r.referral_id)}`}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition"
+                          >
+                            Open <ChevronRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </>
         )}
       </div>

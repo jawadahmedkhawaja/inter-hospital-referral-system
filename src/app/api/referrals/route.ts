@@ -7,7 +7,7 @@ import { dispatchReferralNotification } from "@/lib/notification";
 import {
   getIncomingReferrals,
   getOutgoingReferrals,
-  getReferralRegister,
+  getAllReferrals,
   getHospitalsWithDepartments,
 } from "@/lib/referrals";
 
@@ -18,7 +18,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   if (user.role === "NETWORK_ADMIN") {
-    return NextResponse.json({ role: user.role, register: getReferralRegister() });
+    return NextResponse.json({ role: user.role, allReferrals: getAllReferrals() });
   }
 
   return NextResponse.json({

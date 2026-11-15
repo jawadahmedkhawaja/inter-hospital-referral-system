@@ -16,12 +16,12 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const { id } = await params;
   const referral = getReferralById(id);
 
+  const isAdmin = user.role === "NETWORK_ADMIN";
   const isParty =
     !!referral &&
-    (referral.receiving_hospital_id === user.hospital_id || referral.referring_hospital_id === user.hospital_id);
+    (isAdmin || referral.receiving_hospital_id === user.hospital_id || referral.referring_hospital_id === user.hospital_id);
 
-  // H-FR-11 / H-NFR-02: only the referring and designated receiving hospitals may read a referral.
-  // Unknown and unauthorized IDs get the same response so reference numbers cannot be probed.
+  // Only the referring hospital, designated receiving hospital, and Network Admin may read a referral.
   if (!referral || !isParty) {
     recordAudit({
       action: "UNAUTHORIZED_ACCESS_BLOCKED",
@@ -35,7 +35,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     return NextResponse.json(
       {
         error:
-          "Access denied. Referrals are visible only to the referring hospital and the designated receiving hospital. This attempt has been logged.",
+          "Access denied. Referrals are visible only to the referring hospital, the designated receiving hospital, and the Network Administrator. This attempt has been logged.",
       },
       { status: 403 }
     );
@@ -57,7 +57,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
   return NextResponse.json({
     referral,
-    viewer: viewerIsReceiving ? "RECEIVING" : "REFERRING",
+    viewer: isAdmin ? "ADMIN" : viewerIsReceiving ? "RECEIVING" : "REFERRING",
   });
 }
 

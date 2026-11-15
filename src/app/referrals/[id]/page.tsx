@@ -12,7 +12,7 @@ export default function ReferralDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useSession(true);
   const [referral, setReferral] = useState<ReferralFullView | null>(null);
-  const [viewer, setViewer] = useState<"RECEIVING" | "REFERRING" | null>(null);
+  const [viewer, setViewer] = useState<"RECEIVING" | "REFERRING" | "ADMIN" | null>(null);
   const [denied, setDenied] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -74,6 +74,7 @@ export default function ReferralDetailPage() {
   if (!referral) return <PageLoading label="Loading referral…" />;
 
   const isReceiving = viewer === "RECEIVING";
+  const isReferring = viewer === "REFERRING";
 
   const retryNotification = async () => {
     setRetrying(true);
@@ -148,7 +149,7 @@ export default function ReferralDetailPage() {
 
       {notice && <Alert tone={notice.tone} className="no-print">{notice.text}</Alert>}
 
-      {!isReceiving && !referral.notification_delivered && (
+      {isReferring && !referral.notification_delivered && (
         <Alert tone="error" title="Receiving hospital not notified" className="no-print">
           <p>The referral is saved, but notification delivery failed. Retry now, or contact {referral.receiving_hospital_name} directly.</p>
           <button
@@ -165,7 +166,11 @@ export default function ReferralDetailPage() {
       <article className="print-container bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         <div className="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
           <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {isReceiving ? "Incoming Referral — Admission Preparation Sheet" : "Outgoing Referral Record"}
+            {isReceiving
+              ? "Incoming Referral — Admission Preparation Sheet"
+              : isReferring
+                ? "Outgoing Referral Record"
+                : "Patient Referral Record"}
           </div>
           <div className="flex items-center gap-3 flex-wrap mt-2">
             <h1 className="font-mono text-xl font-bold text-slate-900 dark:text-white">{referral.referral_id}</h1>

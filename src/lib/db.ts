@@ -76,19 +76,6 @@ export interface ReferralFullView extends ReferralRecord {
   destination_department_name: string;
 }
 
-export interface ReferralRegisterEntry {
-  referral_id: string;
-  referral_date: string;
-  urgency: Urgency;
-  referring_hospital_id: string;
-  referring_hospital_name: string;
-  receiving_hospital_id: string;
-  receiving_hospital_name: string;
-  destination_department_name: string;
-  notification_delivered: number;
-  has_escalation: number;
-}
-
 export interface NotificationRecord {
   notification_id: string;
   referral_id: string;

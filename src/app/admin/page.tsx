@@ -79,12 +79,12 @@ export default function AdminPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-          {isAdmin ? "Network & Audit Administration" : "Hospital Network & Audit Trail"}
+          {isAdmin ? "Network & Audit Administration" : "My Hospital & Audit Trail"}
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
           {isAdmin
             ? "Manage hospital profiles, departments, and In-Charge accounts, and review the system-wide audit log."
-            : "Active hospitals and departments in the referral network, and the audit trail for your hospital."}
+            : "Your hospital profile, departments, and the audit log for your hospital only."}
         </p>
       </div>
 
@@ -103,7 +103,11 @@ export default function AdminPage() {
                 : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            {t === "HOSPITALS" ? "Hospitals & Departments" : `Audit Log${data ? ` (${data.auditLogs.length})` : ""}`}
+            {t === "HOSPITALS"
+              ? isAdmin
+                ? "Hospitals & Departments"
+                : "My Hospital & Departments"
+              : `${isAdmin ? "System Audit Log" : "My Audit Log"}${data ? ` (${data.auditLogs.length})` : ""}`}
           </button>
         ))}
       </div>

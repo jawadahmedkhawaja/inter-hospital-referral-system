@@ -1,4 +1,4 @@
-import { getDb, ReferralFullView, ReferralRegisterEntry, PublicHospital, DepartmentRecord } from "./db";
+import { getDb, ReferralFullView, PublicHospital, DepartmentRecord } from "./db";
 
 const FULL_VIEW_SQL = `
   SELECT
@@ -38,23 +38,10 @@ export function getOutgoingReferrals(hospitalId: string): ReferralFullView[] {
     .all(hospitalId) as unknown as ReferralFullView[];
 }
 
-/** Network & Audit Admin oversight: referral metadata only — no patient identity or clinical content. */
-export function getReferralRegister(): ReferralRegisterEntry[] {
+export function getAllReferrals(): ReferralFullView[] {
   return getDb()
-    .prepare(`
-      SELECT r.referral_id, r.referral_date, r.urgency,
-             r.referring_hospital_id, h_ref.hospital_name AS referring_hospital_name,
-             r.receiving_hospital_id, h_rec.hospital_name AS receiving_hospital_name,
-             d.dept_name AS destination_department_name,
-             r.notification_delivered,
-             CASE WHEN r.escalation_exception_reason IS NULL THEN 0 ELSE 1 END AS has_escalation
-      FROM Referral r
-      JOIN Hospital h_ref ON r.referring_hospital_id = h_ref.hospital_id
-      JOIN Hospital h_rec ON r.receiving_hospital_id = h_rec.hospital_id
-      JOIN Department d ON r.destination_department_id = d.dept_id
-      ORDER BY r.referral_date DESC
-    `)
-    .all() as unknown as ReferralRegisterEntry[];
+    .prepare(`${FULL_VIEW_SQL} ORDER BY r.referral_date DESC`)
+    .all() as unknown as ReferralFullView[];
 }
 
 export interface HospitalWithDepartments extends PublicHospital {
