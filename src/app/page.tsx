@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, BellRing, Building2, ChevronRight, Clock, FilePlus2, FileText, Search } from "lucide-react";
-import { cacheReferrals, useSession } from "@/components/useSession";
+import { useSession } from "@/components/useSession";
 import { Alert, DashboardContentSkeleton, PageLoading, UrgencyBadge, formatDateTime } from "@/components/ui";
 import ReferralCharts from "@/components/ReferralCharts";
 import type { ReferralFullView } from "@/lib/db";
@@ -13,17 +13,10 @@ interface HospitalData {
   outgoingReferrals: ReferralFullView[];
 }
 
-const dashboardHospitalCache = new Map<string, HospitalData>();
-let dashboardAdminCache: ReferralFullView[] | null = null;
-
 export default function DashboardPage() {
   const { user } = useSession(true);
-  const [hospitalData, setHospitalData] = useState<HospitalData | null>(() =>
-    user && user.role !== "NETWORK_ADMIN" ? dashboardHospitalCache.get(user.hospital_id) ?? null : null
-  );
-  const [allReferrals, setAllReferrals] = useState<ReferralFullView[] | null>(() =>
-    user?.role === "NETWORK_ADMIN" ? dashboardAdminCache : null
-  );
+  const [hospitalData, setHospitalData] = useState<HospitalData | null>(null);
+  const [allReferrals, setAllReferrals] = useState<ReferralFullView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"INCOMING" | "OUTGOING">("INCOMING");
   const [query, setQuery] = useState("");
@@ -35,26 +28,18 @@ export default function DashboardPage() {
       if (!res.ok) throw new Error((await res.json()).error ?? "Failed to load referrals.");
       const data = await res.json();
       if (data.role === "NETWORK_ADMIN") {
-        const list: ReferralFullView[] = data.allReferrals ?? [];
-        dashboardAdminCache = list;
-        cacheReferrals(list);
-        setAllReferrals(list);
+        setAllReferrals(data.allReferrals ?? []);
       } else {
-        const nextData: HospitalData = {
+        setHospitalData({
           incomingReferrals: data.incomingReferrals ?? [],
           outgoingReferrals: data.outgoingReferrals ?? [],
-        };
-        if (user?.hospital_id) {
-          dashboardHospitalCache.set(user.hospital_id, nextData);
-        }
-        cacheReferrals([...nextData.incomingReferrals, ...nextData.outgoingReferrals]);
-        setHospitalData(nextData);
+        });
       }
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load referrals.");
     }
-  }, [user?.hospital_id]);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -206,7 +191,6 @@ export default function DashboardPage() {
                         <td className="px-4 py-3 text-right">
                           <Link
                             href={`/referrals/${encodeURIComponent(r.referral_id)}`}
-                            prefetch={true}
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition"
                           >
                             Open <ChevronRight className="w-3.5 h-3.5" />
@@ -346,7 +330,6 @@ export default function DashboardPage() {
                 <li key={r.referral_id}>
                   <Link
                     href={`/referrals/${r.referral_id}`}
-                    prefetch={true}
                     className="flex items-center justify-between gap-4 p-5 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition group"
                   >
                     <div className="min-w-0">

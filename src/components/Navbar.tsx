@@ -11,7 +11,7 @@ import {
   LogOut,
   ShieldCheck,
 } from "lucide-react";
-import { clearSessionCache, type ClientSessionUser } from "./useSession";
+import type { ClientSessionUser } from "./useSession";
 import { formatDateTime } from "./ui";
 import ThemeToggle from "./ThemeToggle";
 
@@ -74,7 +74,6 @@ export default function Navbar() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
-      clearSessionCache();
       window.location.replace("/login");
     }
   };
@@ -91,7 +90,6 @@ export default function Navbar() {
   const navLink = (href: string, label: string, icon: React.ReactNode, active: boolean) => (
     <Link
       href={href}
-      prefetch={true}
       className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition ${
         active
           ? "bg-teal-600 text-white shadow-xs"

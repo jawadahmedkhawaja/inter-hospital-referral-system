@@ -4,20 +4,15 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Lock, Printer, ShieldAlert } from "lucide-react";
-import { cacheReferrals, getCachedReferral, useSession } from "@/components/useSession";
+import { useSession } from "@/components/useSession";
 import { Alert, ReferralDetailSkeleton, UrgencyBadge, formatDateTime } from "@/components/ui";
 import type { ReferralFullView } from "@/lib/db";
 
 export default function ReferralDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useSession(true);
-  const cached = getCachedReferral(id);
-  const [referral, setReferral] = useState<ReferralFullView | null>(() => cached);
-  const [viewer, setViewer] = useState<"RECEIVING" | "REFERRING" | "ADMIN" | null>(() => {
-    if (!cached || !user) return null;
-    if (user.role === "NETWORK_ADMIN") return "ADMIN";
-    return cached.receiving_hospital_id === user.hospital_id ? "RECEIVING" : "REFERRING";
-  });
+  const [referral, setReferral] = useState<ReferralFullView | null>(null);
+  const [viewer, setViewer] = useState<"RECEIVING" | "REFERRING" | "ADMIN" | null>(null);
   const [denied, setDenied] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -36,26 +31,22 @@ export default function ReferralDetailPage() {
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/referrals/${encodeURIComponent(id)}`, { cache: "no-store" });
-      if (res.status === 401) return;
       const data = await res.json();
       if (res.status === 403) {
         setDenied(data.error);
         return;
       }
       if (!res.ok) throw new Error(data.error ?? "Failed to load referral.");
-      cacheReferrals([data.referral]);
       setReferral(data.referral);
       setViewer(data.viewer);
     } catch (e) {
-      if (!getCachedReferral(id)) {
-        setLoadError(e instanceof Error ? e.message : "Failed to load referral.");
-      }
+      setLoadError(e instanceof Error ? e.message : "Failed to load referral.");
     }
   }, [id]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (user) load();
+  }, [user, load]);
 
   if (!user) return <ReferralDetailSkeleton />;
 
@@ -97,9 +88,7 @@ export default function ReferralDetailPage() {
       const data = await res.json();
       if (data.notification?.delivered) {
         setNotice({ tone: "success", text: "The receiving hospital has now been notified." });
-        const updated = { ...referral, notification_delivered: 1 };
-        cacheReferrals([updated]);
-        setReferral(updated);
+        setReferral({ ...referral, notification_delivered: 1 });
       } else {
         setNotice({ tone: "error", text: data.notification?.errorMessage ?? data.error ?? "Notification failed again." });
       }
@@ -128,14 +117,12 @@ export default function ReferralDetailPage() {
         setEscalationError(data.error ?? "Could not record the exception.");
         return;
       }
-      const updated = {
+      setReferral({
         ...referral,
         escalation_exception_reason: data.escalation_exception_reason,
         escalation_recorded_by: data.escalation_recorded_by,
         escalation_recorded_at: data.escalation_recorded_at,
-      };
-      cacheReferrals([updated]);
-      setReferral(updated);
+      });
       setEscalationOpen(false);
       setNotice({ tone: "success", text: "Escalation exception recorded." });
     } catch {
@@ -148,7 +135,7 @@ export default function ReferralDetailPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5">
       <div className="no-print flex items-center justify-between gap-3">
-        <Link href="/" prefetch={true} className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white inline-flex items-center gap-1">
+        <Link href="/" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white inline-flex items-center gap-1">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
         </Link>
         <button
