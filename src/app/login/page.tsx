@@ -31,13 +31,12 @@ export default function LoginPage() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Sign-in failed.");
+        setLoading(false);
         return;
       }
-      router.replace("/");
-      router.refresh();
+      window.location.replace("/");
     } catch {
       setError("Cannot reach the server. Check your connection and try again.");
-    } finally {
       setLoading(false);
     }
   };

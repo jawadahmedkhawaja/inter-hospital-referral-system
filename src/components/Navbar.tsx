@@ -32,6 +32,7 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const refresh = useCallback(async () => {
@@ -69,10 +70,12 @@ export default function Navbar() {
   const isAdmin = user.role === "NETWORK_ADMIN";
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
-    router.replace("/login");
-    router.refresh();
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.replace("/login");
+    }
   };
 
   const markAllRead = async () => {
@@ -215,11 +218,12 @@ export default function Navbar() {
 
           <button
             type="button"
+            disabled={signingOut}
             onClick={logout}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-rose-600 hover:border-rose-600 hover:text-white dark:hover:bg-rose-600 text-xs font-medium transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-rose-600 hover:border-rose-600 hover:text-white dark:hover:bg-rose-600 disabled:opacity-60 text-xs font-medium transition cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign out</span>
+            <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
           </button>
         </div>
       </div>
