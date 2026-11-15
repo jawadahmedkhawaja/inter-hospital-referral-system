@@ -1,0 +1,136 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
+import { recordAudit } from "@/lib/audit";
+import { retryNotification } from "@/lib/notification";
+import { getReferralById } from "@/lib/referrals";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function GET(_req: NextRequest, { params }: Params) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+  const { id } = await params;
+  const referral = getReferralById(id);
+
+  const isParty =
+    !!referral &&
+    (referral.receiving_hospital_id === user.hospital_id || referral.referring_hospital_id === user.hospital_id);
+
+  // H-FR-11 / H-NFR-02: only the referring and designated receiving hospitals may read a referral.
+  // Unknown and unauthorized IDs get the same response so reference numbers cannot be probed.
+  if (!referral || !isParty) {
+    recordAudit({
+      action: "UNAUTHORIZED_ACCESS_BLOCKED",
+      actorHospitalId: user.hospital_id,
+      actorIncharge: user.incharge,
+      targetId: id.slice(0, 64),
+      details: referral
+        ? `Blocked access by ${user.hospital_name} to referral ${id} (not the referring or designated receiving hospital).`
+        : `Access attempted to non-existent referral ${id.slice(0, 64)}.`,
+    });
+    return NextResponse.json(
+      {
+        error:
+          "Access denied. Referrals are visible only to the referring hospital and the designated receiving hospital. This attempt has been logged.",
+      },
+      { status: 403 }
+    );
+  }
+
+  const viewerIsReceiving = referral.receiving_hospital_id === user.hospital_id;
+  if (viewerIsReceiving) {
+    getDb()
+      .prepare("UPDATE Notification SET is_read = 1 WHERE referral_id = ? AND receiving_hospital_id = ?")
+      .run(id, user.hospital_id);
+    recordAudit({
+      action: "REFERRAL_VIEWED",
+      actorHospitalId: user.hospital_id,
+      actorIncharge: user.incharge,
+      targetId: id,
+      details: "Designated receiving hospital opened the referral and treatment summary.",
+    });
+  }
+
+  return NextResponse.json({
+    referral,
+    viewer: viewerIsReceiving ? "RECEIVING" : "REFERRING",
+  });
+}
+
+export async function PATCH(req: NextRequest, { params }: Params) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+  const { id } = await params;
+  let body: { action?: string; escalation_reason?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  const referral = getReferralById(id);
+  if (!referral) return NextResponse.json({ error: "Referral not found." }, { status: 404 });
+
+  if (body.action === "RETRY_NOTIFICATION") {
+    if (user.hospital_id !== referral.referring_hospital_id) {
+      return NextResponse.json({ error: "Only the referring hospital can retry the notification." }, { status: 403 });
+    }
+    if (referral.notification_delivered) {
+      return NextResponse.json({ notification: { delivered: true } });
+    }
+    const result = retryNotification(id, user.hospital_id, user.incharge);
+    return NextResponse.json({ notification: result }, { status: result.delivered ? 200 : 503 });
+  }
+
+  if (body.action === "RECORD_ESCALATION") {
+    // Section 3.1: clinically necessary exceptions are documented by the designated receiving hospital.
+    if (user.hospital_id !== referral.receiving_hospital_id) {
+      return NextResponse.json(
+        { error: "Only the designated receiving hospital can record an escalation exception." },
+        { status: 403 }
+      );
+    }
+    if (referral.escalation_exception_reason) {
+      return NextResponse.json(
+        { error: "An escalation exception has already been recorded for this referral." },
+        { status: 409 }
+      );
+    }
+    const reason = typeof body.escalation_reason === "string" ? body.escalation_reason.trim() : "";
+    if (reason.length < 20 || reason.length > 2000) {
+      return NextResponse.json(
+        { error: "Document the clinical justification in 20–2000 characters." },
+        { status: 400 }
+      );
+    }
+
+    const recordedAt = new Date().toISOString();
+    getDb()
+      .prepare(
+        "UPDATE Referral SET escalation_exception_reason = ?, escalation_recorded_by = ?, escalation_recorded_at = ? WHERE referral_id = ? AND escalation_exception_reason IS NULL"
+      )
+      .run(reason, user.incharge, recordedAt, id);
+
+    recordAudit({
+      action: "ESCALATION_EXCEPTION_RECORDED",
+      actorHospitalId: user.hospital_id,
+      actorIncharge: user.incharge,
+      targetId: id,
+      details: `Escalation exception recorded under the approved escalation policy: "${reason}"`,
+    });
+
+    return NextResponse.json({
+      success: true,
+      escalation_exception_reason: reason,
+      escalation_recorded_by: user.incharge,
+      escalation_recorded_at: recordedAt,
+    });
+  }
+
+  return NextResponse.json({ error: "Unknown action." }, { status: 400 });
+}
