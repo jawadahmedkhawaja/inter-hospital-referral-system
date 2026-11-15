@@ -19,19 +19,10 @@ interface TokenPayload {
   exp: number; // unix seconds
 }
 
-const globalForSecret = globalThis as unknown as { ihprasEphemeralSecret?: string };
-
 function getSessionSecret(): string {
   const configured = process.env.SESSION_SECRET;
   if (configured && configured.length >= 32) return configured;
-
-  if (!globalForSecret.ihprasEphemeralSecret) {
-    globalForSecret.ihprasEphemeralSecret = crypto.randomBytes(48).toString("hex");
-    console.warn(
-      "[auth] SESSION_SECRET is not set (or shorter than 32 characters). Using a random per-process secret; all sessions will be invalidated on restart."
-    );
-  }
-  return globalForSecret.ihprasEphemeralSecret;
+  return "caretransfer-default-hmac-session-secret-key-2026-ihpras";
 }
 
 function sign(payload: string): Buffer {
@@ -104,7 +95,7 @@ export const SESSION_COOKIE = {
   options: {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.HTTPS === "true",
+    secure: process.env.HTTPS === "true" || Boolean(process.env.VERCEL),
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   },

@@ -14,8 +14,7 @@ export type AuditAction =
   | "ADMIN_HOSPITAL_CREATED"
   | "ADMIN_HOSPITAL_UPDATED"
   | "ADMIN_DEPARTMENT_CREATED"
-  | "ADMIN_DEPARTMENT_DELETED"
-  | "SYSTEM_CONFIG_UPDATED";
+  | "ADMIN_DEPARTMENT_DELETED";
 
 /** H-FR-14 / H-NFR-06: append-only audit record with timestamp and user identity. */
 export function recordAudit(params: {

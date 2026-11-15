@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
 import crypto from "node:crypto";
 
 /* ------------------------------------------------------------------ */
@@ -182,8 +183,7 @@ export function withTransaction<T>(db: DatabaseSync, fn: () => T): T {
 /* ------------------------------------------------------------------ */
 
 export function isDemoMode(): boolean {
-  if (process.env.DEMO_MODE) return process.env.DEMO_MODE === "true";
-  return process.env.NODE_ENV !== "production";
+  return process.env.DEMO_MODE !== "false";
 }
 
 /* ------------------------------------------------------------------ */
@@ -196,15 +196,31 @@ const globalForDb = globalThis as unknown as {
 };
 
 export function getDbPath(): string {
-  const dir = process.env.DATABASE_DIR || path.join(process.cwd(), "data");
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, "hospital_referral.db");
+  if (process.env.DATABASE_DIR) {
+    if (!fs.existsSync(process.env.DATABASE_DIR)) fs.mkdirSync(process.env.DATABASE_DIR, { recursive: true });
+    return path.join(process.env.DATABASE_DIR, "hospital_referral.db");
+  }
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), "hospital_referral.db");
+  }
+  const localDir = path.join(process.cwd(), "data");
+  try {
+    if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
+    fs.accessSync(localDir, fs.constants.W_OK);
+    return path.join(localDir, "hospital_referral.db");
+  } catch {
+    return path.join(os.tmpdir(), "hospital_referral.db");
+  }
 }
 
 export function getDb(): DatabaseSync {
   if (!globalForDb.ihprasDb) {
     const db = new DatabaseSync(getDbPath());
-    db.exec("PRAGMA journal_mode = WAL;");
+    try {
+      db.exec("PRAGMA journal_mode = WAL;");
+    } catch {
+      db.exec("PRAGMA journal_mode = DELETE;");
+    }
     db.exec("PRAGMA foreign_keys = ON;");
     db.exec("PRAGMA busy_timeout = 5000;");
     globalForDb.ihprasDb = db;
@@ -327,11 +343,6 @@ export function initializeSchema(db: DatabaseSync): void {
     BEGIN SELECT RAISE(ABORT, 'Audit records are immutable'); END;
     CREATE TRIGGER IF NOT EXISTS trg_audit_no_delete BEFORE DELETE ON AuditLog
     BEGIN SELECT RAISE(ABORT, 'Audit records are immutable'); END;
-
-    CREATE TABLE IF NOT EXISTS SystemConfig (
-      config_key TEXT NOT NULL PRIMARY KEY,
-      config_value TEXT NOT NULL
-    );
   `);
 }
 
@@ -344,15 +355,15 @@ export function getAdminConfig() {
     hospital_id: "ADMIN",
     hospital_name: "Network & Audit Administration",
     hospital_location: "Central Network Governance",
-    incharge: process.env.ADMIN_NAME || "Network & Audit Admin",
-    incharge_email: (process.env.ADMIN_EMAIL || "admin@referral-network.org").trim().toLowerCase(),
+    incharge: process.env.ADMIN_NAME || "Network & Audit Administrator",
+    incharge_email: (process.env.ADMIN_EMAIL || "admin@referralnet.org").trim().toLowerCase(),
     password: process.env.ADMIN_PASSWORD || "Admin@123",
     role: "NETWORK_ADMIN" as const,
   };
 }
 
 export function getDemoHospitalPassword(): string {
-  return process.env.DEMO_HOSPITAL_PASSWORD || "Hospital@123";
+  return process.env.DEMO_HOSPITAL_PASSWORD || "Incharge@123";
 }
 
 export function seedDatabase(db: DatabaseSync): void {
@@ -361,7 +372,7 @@ export function seedDatabase(db: DatabaseSync): void {
   withTransaction(db, () => {
     db.exec("DROP TRIGGER IF EXISTS trg_audit_no_update; DROP TRIGGER IF EXISTS trg_audit_no_delete;");
     db.exec(
-      "DELETE FROM AuditLog; DELETE FROM Notification; DELETE FROM Referral; DELETE FROM Patient; DELETE FROM Department; DELETE FROM Hospital; DELETE FROM Admin; DELETE FROM SystemConfig;"
+      "DELETE FROM AuditLog; DELETE FROM Notification; DELETE FROM Referral; DELETE FROM Patient; DELETE FROM Department; DELETE FROM Hospital; DELETE FROM Admin;"
     );
 
     db.prepare(`
@@ -375,10 +386,10 @@ export function seedDatabase(db: DatabaseSync): void {
     `);
 
     const hospitals: Array<[string, string, string, string, string]> = [
-      ["HOSP-001", "City General Hospital", "Main Boulevard, Civic Center District", "Dr. Sarah Ahmed", process.env.DEMO_HOSP_1_EMAIL || "sarah@citygeneral.org"],
-      ["HOSP-002", "Metro Cardiac & Neuro Institute", "Medical City Avenue, Block B", "Dr. Kamran Siddiqui", process.env.DEMO_HOSP_2_EMAIL || "kamran@metroinstitute.org"],
-      ["HOSP-003", "Regional Children & Women Hospital", "University Road, North Wing", "Dr. Ayesha Tariq", process.env.DEMO_HOSP_3_EMAIL || "ayesha@regionalcw.org"],
-      ["HOSP-004", "Central Tertiary Care Center", "Phase 4 Healthcare Corridor", "Dr. Bilal Mansoor", process.env.DEMO_HOSP_4_EMAIL || "bilal@centraltertiary.org"],
+      ["HOSP-001", "City General Hospital", "Main Boulevard, Civic Center District", "Dr. Sarah Ahmed", process.env.DEMO_HOSP_1_EMAIL || "incharge@citygeneral.org"],
+      ["HOSP-002", "Metro Cardiac & Neuro Institute", "Medical City Avenue, Block B", "Dr. Kamran Siddiqui", process.env.DEMO_HOSP_2_EMAIL || "incharge@metroheart.org"],
+      ["HOSP-003", "Regional Children & Women Hospital", "University Road, North Wing", "Dr. Ayesha Tariq", process.env.DEMO_HOSP_3_EMAIL || "incharge@stlukes.org"],
+      ["HOSP-004", "Central Tertiary Care Center", "Phase 4 Healthcare Corridor", "Dr. Bilal Mansoor", process.env.DEMO_HOSP_4_EMAIL || "incharge@regionaltrauma.org"],
     ];
     for (const [id, name, loc, incharge, email] of hospitals) {
       insertHospital.run(id, name, loc, incharge, email.trim().toLowerCase(), hashPassword(hospPassword));
@@ -1054,8 +1065,6 @@ export function seedDatabase(db: DatabaseSync): void {
         );
       }
     });
-
-    db.prepare("INSERT INTO SystemConfig (config_key, config_value) VALUES ('simulate_notification_outage', 'false')").run();
   });
 
   initializeSchema(db);

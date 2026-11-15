@@ -28,7 +28,6 @@ export interface SessionState {
   user: ClientSessionUser | null;
   demoMode: boolean;
   demoAccounts: DemoAccount[];
-  simulateNotificationOutage: boolean;
 }
 
 /** Loads the session; redirects to /login when `requireAuth` is set and no session exists. */
@@ -39,11 +38,16 @@ export function useSession(requireAuth = true) {
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/auth/session", { cache: "no-store" });
+      if (!res.ok) {
+        if (requireAuth) router.replace("/login");
+        return null;
+      }
       const data = (await res.json()) as SessionState;
       setSession(data);
       if (requireAuth && !data.authenticated) router.replace("/login");
       return data;
     } catch {
+      if (requireAuth) router.replace("/login");
       return null;
     }
   }, [requireAuth, router]);
