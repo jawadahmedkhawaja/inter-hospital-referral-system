@@ -32,9 +32,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return bad("Authentication required.", 401);
-  if (user.role !== "NETWORK_ADMIN") {
-    return bad("Only the Network & Audit Admin can manage hospitals, departments, and In-Charge accounts.", 403);
-  }
+  const isAdmin = user.role === "NETWORK_ADMIN";
 
   let body: Record<string, unknown>;
   try {
@@ -52,6 +50,7 @@ export async function POST(req: NextRequest) {
   try {
     switch (body.action) {
       case "CREATE_HOSPITAL": {
+        if (!isAdmin) return bad("Only the Network Admin can create hospitals.", 403);
         const hospital_name = text(body.hospital_name);
         const hospital_location = text(body.hospital_location);
         const incharge = text(body.incharge);
@@ -92,6 +91,7 @@ export async function POST(req: NextRequest) {
       }
 
       case "UPDATE_HOSPITAL": {
+        if (!isAdmin) return bad("Only the Network Admin can update hospital accounts.", 403);
         const hospital_id = text(body.hospital_id, 40);
         const existing = db.prepare("SELECT * FROM Hospital WHERE hospital_id = ?").get(hospital_id) as unknown as
           | HospitalRecord
@@ -143,9 +143,12 @@ export async function POST(req: NextRequest) {
       }
 
       case "ADD_DEPARTMENT": {
-        const hospital_id = text(body.hospital_id, 40);
+        const hospital_id = isAdmin ? text(body.hospital_id, 40) : user.hospital_id;
         const dept_name = text(body.dept_name, 120);
         if (!dept_name) return bad("Department name is required.");
+        if (!isAdmin && text(body.hospital_id, 40) && text(body.hospital_id, 40) !== user.hospital_id) {
+          return bad("You can only add departments to your own hospital.", 403);
+        }
         const hospital = db
           .prepare("SELECT hospital_id FROM Hospital WHERE hospital_id = ? AND role = 'HOSPITAL_INCHARGE'")
           .get(hospital_id);
@@ -173,6 +176,9 @@ export async function POST(req: NextRequest) {
           | { dept_name: string; hospital_id: string }
           | undefined;
         if (!dept) return bad("Department not found.", 404);
+        if (!isAdmin && dept.hospital_id !== user.hospital_id) {
+          return bad("You can only remove departments from your own hospital.", 403);
+        }
         const { cnt } = db
           .prepare("SELECT COUNT(*) AS cnt FROM Referral WHERE destination_department_id = ?")
           .get(dept_id) as unknown as { cnt: number };

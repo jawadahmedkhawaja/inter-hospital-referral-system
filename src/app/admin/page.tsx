@@ -116,29 +116,7 @@ export default function AdminPage() {
             isAdmin ? (
               <EditableHospital key={h.hospital_id} hospital={h} currentHospitalId={user.hospital_id} run={run} />
             ) : (
-              <div key={h.hospital_id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    {h.hospital_id}
-                  </span>
-                  <span className="font-semibold text-slate-900 dark:text-white">{h.hospital_name}</span>
-                  {h.hospital_id === user.hospital_id && (
-                    <span className="px-2 py-0.5 text-[10px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30 rounded-full">
-                      Your hospital
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  {h.hospital_location} · In-Charge: {h.incharge}
-                </p>
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  {h.departments.map((d) => (
-                    <span key={d.dept_id} className="px-2.5 py-0.5 text-[11px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">
-                      {d.dept_name}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <HospitalDepartmentsView key={h.hospital_id} hospital={h} run={run} />
             )
           )}
         </div>
@@ -199,6 +177,144 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function HospitalDepartmentsView({
+  hospital,
+  run,
+}: {
+  hospital: Hospital;
+  run: (payload: Record<string, unknown>, success: string) => Promise<boolean>;
+}) {
+  const [formOpen, setFormOpen] = useState(false);
+  const [deptName, setDeptName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submitDept = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deptName.trim()) return;
+    setSaving(true);
+    const ok = await run(
+      { action: "ADD_DEPARTMENT", hospital_id: hospital.hospital_id, dept_name: deptName.trim() },
+      `Added department "${deptName.trim()}".`
+    );
+    setSaving(false);
+    if (ok) {
+      setDeptName("");
+      setFormOpen(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30">
+            {hospital.hospital_id}
+          </span>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">{hospital.hospital_name}</h2>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+          {hospital.hospital_location} · In-Charge: <strong className="text-slate-700 dark:text-slate-200">{hospital.incharge}</strong> ({hospital.incharge_email})
+        </p>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            Hospital Departments ({hospital.departments.length})
+          </h3>
+        </div>
+
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {hospital.departments.length === 0 && (
+            <li className="px-6 py-8 text-center text-xs text-slate-500">No departments added yet.</li>
+          )}
+          {hospital.departments.map((d, index) => (
+            <li key={d.dept_id} className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono text-slate-400 w-5">{index + 1}.</span>
+                <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                  {d.dept_id}
+                </span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white">{d.dept_name}</span>
+              </div>
+              <button
+                type="button"
+                title={`Remove ${d.dept_name}`}
+                onClick={() => {
+                  if (confirm(`Remove "${d.dept_name}" from ${hospital.hospital_name}?`)) {
+                    run({ action: "DELETE_DEPARTMENT", dept_id: d.dept_id }, `Removed ${d.dept_name}.`);
+                  }
+                }}
+                className="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1 transition cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20">
+          {!formOpen ? (
+            <button
+              type="button"
+              onClick={() => setFormOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4" /> Add New Department
+            </button>
+          ) : (
+            <form onSubmit={submitDept} className="space-y-3 max-w-md">
+              <div className="flex items-center justify-between">
+                <label htmlFor="new-dept-name" className="block text-xs font-bold text-slate-900 dark:text-white">
+                  New Department Name <span className="text-rose-600">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormOpen(false);
+                    setDeptName("");
+                  }}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <input
+                id="new-dept-name"
+                value={deptName}
+                onChange={(e) => setDeptName(e.target.value)}
+                placeholder="e.g. Pulmonology & Respiratory Care"
+                required
+                className={input}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                >
+                  {saving ? "Adding…" : "Save Department"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormOpen(false);
+                    setDeptName("");
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
