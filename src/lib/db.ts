@@ -1,8 +1,10 @@
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { createRequire } from "node:module";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import crypto from "node:crypto";
+import { FallbackDatabaseSync } from "./sqlite-fallback";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -200,9 +202,11 @@ export function getDbPath(): string {
   }
 }
 
-export function getDb(): DatabaseSync {
-  if (!globalForDb.ihprasDb) {
-    const db = new DatabaseSync(getDbPath());
+function createDbInstance(): DatabaseSync {
+  try {
+    const req = createRequire(import.meta.url);
+    const sqliteModule = req("node" + ":sqlite") as { DatabaseSync: typeof DatabaseSync };
+    const db = new sqliteModule.DatabaseSync(getDbPath());
     try {
       db.exec("PRAGMA journal_mode = WAL;");
     } catch {
@@ -210,7 +214,15 @@ export function getDb(): DatabaseSync {
     }
     db.exec("PRAGMA foreign_keys = ON;");
     db.exec("PRAGMA busy_timeout = 5000;");
-    globalForDb.ihprasDb = db;
+    return db;
+  } catch {
+    return new FallbackDatabaseSync() as unknown as DatabaseSync;
+  }
+}
+
+export function getDb(): DatabaseSync {
+  if (!globalForDb.ihprasDb) {
+    globalForDb.ihprasDb = createDbInstance();
   }
   if (!globalForDb.ihprasDbInitialized) {
     initializeSchema(globalForDb.ihprasDb);
@@ -220,16 +232,37 @@ export function getDb(): DatabaseSync {
     if (cnt === 0) {
       seedDatabase(globalForDb.ihprasDb);
     } else {
-      const { adminCnt } = globalForDb.ihprasDb
-        .prepare("SELECT COUNT(*) AS adminCnt FROM Admin")
-        .get() as unknown as { adminCnt: number };
-      if (adminCnt === 0) {
-        const adminCfg = getAdminConfig();
+      const adminCfg = getAdminConfig();
+      const existingAdmin = globalForDb.ihprasDb
+        .prepare("SELECT * FROM Admin WHERE admin_id = 'ADM-001'")
+        .get() as unknown as AdminRecord | undefined;
+      if (!existingAdmin) {
         globalForDb.ihprasDb
           .prepare(
             "INSERT INTO Admin (admin_id, admin_name, admin_email, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)"
           )
           .run("ADM-001", adminCfg.incharge, adminCfg.incharge_email, hashPassword(adminCfg.password), new Date().toISOString());
+      } else if (
+        existingAdmin.admin_email.toLowerCase() !== adminCfg.incharge_email.toLowerCase() ||
+        !verifyPassword(adminCfg.password, existingAdmin.password_hash)
+      ) {
+        globalForDb.ihprasDb
+          .prepare("UPDATE Admin SET admin_name = ?, admin_email = ?, password_hash = ? WHERE admin_id = 'ADM-001'")
+          .run(adminCfg.incharge, adminCfg.incharge_email, hashPassword(adminCfg.password));
+      }
+
+      if (isDemoMode()) {
+        const demoPass = getDemoHospitalPassword();
+        const demoHospitals = globalForDb.ihprasDb
+          .prepare("SELECT hospital_id, password_hash FROM Hospital WHERE hospital_id IN ('HOSP-001', 'HOSP-002', 'HOSP-003', 'HOSP-004')")
+          .all() as unknown as Array<{ hospital_id: string; password_hash: string }>;
+        for (const h of demoHospitals) {
+          if (!verifyPassword(demoPass, h.password_hash)) {
+            globalForDb.ihprasDb
+              .prepare("UPDATE Hospital SET password_hash = ? WHERE hospital_id = ?")
+              .run(hashPassword(demoPass), h.hospital_id);
+          }
+        }
       }
     }
     globalForDb.ihprasDbInitialized = true;
