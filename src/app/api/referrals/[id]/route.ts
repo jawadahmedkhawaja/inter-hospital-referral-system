@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import { getDb, withTransaction } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { recordAudit } from "@/lib/audit";
-import { retryNotification } from "@/lib/notification";
+import { notifyReferralDecision, retryNotification } from "@/lib/notification";
 import { getReferralById } from "@/lib/referrals";
 
 export const dynamic = "force-dynamic";
@@ -41,10 +41,15 @@ export async function GET(_req: NextRequest, { params }: Params) {
   }
 
   const viewerIsReceiving = referral.receiving_hospital_id === user.hospital_id;
-  if (viewerIsReceiving) {
+  const viewerIsReferring = referral.referring_hospital_id === user.hospital_id;
+
+  if (viewerIsReceiving || viewerIsReferring) {
     getDb()
       .prepare("UPDATE Notification SET is_read = 1 WHERE referral_id = ? AND receiving_hospital_id = ?")
       .run(id, user.hospital_id);
+  }
+
+  if (viewerIsReceiving) {
     recordAudit({
       action: "REFERRAL_VIEWED",
       actorHospitalId: user.hospital_id,
@@ -65,7 +70,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const { id } = await params;
-  let body: { action?: string; escalation_reason?: unknown };
+  let body: { action?: string; escalation_reason?: unknown; response_note?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -84,6 +89,72 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     }
     const result = retryNotification(id, user.hospital_id, user.incharge);
     return NextResponse.json({ notification: result }, { status: result.delivered ? 200 : 503 });
+  }
+
+  if (body.action === "ACCEPT_REFERRAL" || body.action === "REJECT_REFERRAL") {
+    if (user.hospital_id !== referral.receiving_hospital_id) {
+      return NextResponse.json(
+        { error: "Only the designated receiving hospital can accept or reject this referral." },
+        { status: 403 }
+      );
+    }
+    if (referral.status !== "PENDING") {
+      return NextResponse.json(
+        { error: `This referral has already been ${referral.status.toLowerCase()}.` },
+        { status: 409 }
+      );
+    }
+
+    const nextStatus = body.action === "ACCEPT_REFERRAL" ? "ACCEPTED" : "REJECTED";
+    const note = typeof body.response_note === "string" ? body.response_note.trim().slice(0, 1000) : "";
+
+    if (nextStatus === "REJECTED" && note.length < 5) {
+      return NextResponse.json(
+        { error: "Provide a brief clinical reason (at least 5 characters) when rejecting a referral." },
+        { status: 400 }
+      );
+    }
+
+    const finalNote =
+      note || (nextStatus === "ACCEPTED" ? `Accepted for admission by ${user.hospital_name}.` : null);
+    const respondedAt = new Date().toISOString();
+    const db = getDb();
+
+    withTransaction(db, () => {
+      db.prepare(
+        "UPDATE Referral SET status = ?, response_note = ?, responded_by = ?, responded_at = ? WHERE referral_id = ? AND status = 'PENDING'"
+      ).run(nextStatus, finalNote, user.incharge, respondedAt, id);
+
+      db.prepare("UPDATE Notification SET is_read = 1 WHERE referral_id = ? AND receiving_hospital_id = ?").run(
+        id,
+        user.hospital_id
+      );
+
+      notifyReferralDecision({
+        referralId: id,
+        referringHospitalId: referral.referring_hospital_id,
+        receivingHospitalName: user.hospital_name,
+        patientName: referral.patient_name,
+        status: nextStatus,
+        responseNote: finalNote,
+      });
+
+      recordAudit({
+        action: nextStatus === "ACCEPTED" ? "REFERRAL_ACCEPTED" : "REFERRAL_REJECTED",
+        actorHospitalId: user.hospital_id,
+        actorIncharge: user.incharge,
+        targetId: id,
+        details: `${nextStatus === "ACCEPTED" ? "Accepted" : "Rejected"} referral ${id} from ${referral.referring_hospital_name}${finalNote ? `: ${finalNote}` : "."}`,
+      });
+    });
+
+    return NextResponse.json({
+      success: true,
+      status: nextStatus,
+      response_note: finalNote,
+      responded_by: user.incharge,
+      responded_at: respondedAt,
+    });
   }
 
   if (body.action === "RECORD_ESCALATION") {

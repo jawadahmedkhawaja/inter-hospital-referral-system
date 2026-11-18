@@ -8,10 +8,12 @@ const GENERIC_FAILURE = "Invalid email or password.";
 const DEMO_EMAIL_ALIASES: Record<string, string> = {
   "admin@referral-network.org": "admin@referralnet.org",
   "admin@caretransfer.org": "admin@referralnet.org",
-  "sarah@citygeneral.org": "incharge@citygeneral.org",
-  "kamran@metroinstitute.org": "incharge@metroheart.org",
-  "ayesha@regionalcw.org": "incharge@stlukes.org",
-  "bilal@centraltertiary.org": "incharge@regionaltrauma.org",
+  "sarah@citygeneral.org": "incharge@cmhmzd.org",
+  "incharge@citygeneral.org": "incharge@cmhmzd.org",
+  "kamran@metroinstitute.org": "incharge@dhqathmuqam.org",
+  "incharge@metroheart.org": "incharge@dhqathmuqam.org",
+  "ayesha@regionalcw.org": "incharge@dhqkeil.org",
+  "incharge@stlukes.org": "incharge@dhqkeil.org",
 };
 
 export async function POST(req: NextRequest) {
@@ -79,7 +81,7 @@ export async function POST(req: NextRequest) {
       .get(email) as unknown as HospitalRecord | undefined;
 
     const isDemoHospital =
-      !!record && ["HOSP-001", "HOSP-002", "HOSP-003", "HOSP-004"].includes(record.hospital_id);
+      !!record && ["HOSP-001", "HOSP-002", "HOSP-003"].includes(record.hospital_id);
     const validHospitalPass =
       !!record &&
       (verifyPassword(password, record.password_hash) ||

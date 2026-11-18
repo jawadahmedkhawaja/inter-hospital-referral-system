@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { ClientSessionUser } from "./useSession";
-import { formatDateTime } from "./ui";
+import { HospitalLogo, formatDateTime } from "./ui";
 import ThemeToggle from "./ThemeToggle";
 
 interface NotificationItem {
@@ -90,10 +90,10 @@ export default function Navbar() {
   const navLink = (href: string, label: string, icon: React.ReactNode, active: boolean) => (
     <Link
       href={href}
-      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition ${
+      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-base font-semibold whitespace-nowrap transition ${
         active
           ? "bg-teal-600 text-white shadow-xs"
-          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+          : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
       }`}
     >
       {icon}
@@ -102,138 +102,162 @@ export default function Navbar() {
   );
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-xs">
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" aria-hidden="true">
-                <path d="M8.1958 10.318v9.576L.4531 24v-9.3298zm7.6591-4.162 7.692 4.1616v9.5736L15.8532 24v-9.3302l-7.6577-4.3522ZM8.196 0v9.576L.453 13.8027v-9.648Z" />
-              </svg>
-            </div>
-            <div className="hidden sm:block">
-              <div className="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-tight">
-                CareTransfer
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                Patient Referral &amp; Admission
-              </div>
-            </div>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1">
-            {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-4 h-4" />, pathname === "/")}
-            {!isAdmin &&
-              navLink("/referrals/new", "New Referral", <FilePlus2 className="w-4 h-4" />, pathname === "/referrals/new")}
-            {navLink(
-              "/admin",
-              isAdmin ? "Network & Audit" : "My Hospital & Logs",
-              <ShieldCheck className="w-4 h-4" />,
-              pathname.startsWith("/admin")
-            )}
-          </nav>
+    <>
+      {user.hospital_image && (
+        <div
+          className="fixed inset-0 z-0 pointer-events-none select-none no-print overflow-hidden"
+          aria-hidden="true"
+        >
+          <img
+            src={user.hospital_image}
+            alt=""
+            className="w-full h-full object-cover object-center scale-[1.02] opacity-40 dark:opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-50/70 via-slate-50/55 to-slate-100/80 dark:from-slate-950/75 dark:via-slate-950/65 dark:to-slate-950/85" />
         </div>
+      )}
 
-        <div className="flex items-center gap-2.5">
-          <ThemeToggle />
-
-          {!isAdmin && (
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setNotifOpen((v) => !v)}
-                className="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
-                aria-label={`Notifications (${unreadCount} unread)`}
-              >
-                <Bell className="w-4 h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] px-1 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full text-center leading-none">
-                    {unreadCount}
-                  </span>
-                )}
-              </button>
-
-              {notifOpen && (
-                <div className="absolute right-0 mt-2 w-96 max-w-[90vw] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
-                  <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
-                        Incoming Referrals
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{user.hospital_name}</div>
-                    </div>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markAllRead}
-                        className="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 cursor-pointer"
-                      >
-                        <CheckCheck className="w-3.5 h-3.5" /> Mark all read
-                      </button>
-                    )}
-                  </div>
-                  <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-                    {notifications.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                        No incoming referral alerts yet.
-                      </div>
-                    ) : (
-                      notifications.map((n) => (
-                        <button
-                          type="button"
-                          key={n.notification_id}
-                          onClick={() => {
-                            setNotifOpen(false);
-                            router.push(`/referrals/${n.referral_id}`);
-                          }}
-                          className={`block w-full text-left p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer ${
-                            n.is_read ? "" : "bg-teal-50/60 dark:bg-teal-950/30"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white">
-                              {n.referral_id}
-                            </span>
-                            {!n.is_read && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-teal-600 text-white rounded">NEW</span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{n.message}</p>
-                          <p className="text-[10px] text-slate-400 mt-1">{formatDateTime(n.created_at)}</p>
-                        </button>
-                      ))
-                    )}
-                  </div>
+      <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+            <Link href="/" className="flex items-center gap-3 min-w-0 shrink-0">
+              {user.hospital_image ? (
+                <HospitalLogo
+                  src={user.hospital_image}
+                  name={user.hospital_name}
+                  className="w-11 h-11 rounded-xl ring-2 ring-teal-500/40"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-xl bg-linear-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-xs shrink-0">
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6" aria-hidden="true">
+                    <path d="M8.1958 10.318v9.576L.4531 24v-9.3298zm7.6591-4.162 7.692 4.1616v9.5736L15.8532 24v-9.3302l-7.6577-4.3522ZM8.196 0v9.576L.453 13.8027v-9.648Z" />
+                  </svg>
                 </div>
               )}
-            </div>
-          )}
+              <div className="hidden sm:block min-w-0 max-w-[190px] xl:max-w-[235px]">
+                <div className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                  {user.hospital_image ? user.hospital_name : "CareTransfer"}
+                </div>
+                <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-tight truncate">
+                  {user.hospital_image ? user.hospital_location : "Patient Referral & Admission"}
+                </div>
+              </div>
+            </Link>
 
-          <div className="hidden lg:block pl-3 border-l border-slate-200 dark:border-slate-800 text-right">
-            <div className="text-xs font-semibold leading-tight text-slate-900 dark:text-white">{user.incharge}</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight max-w-[220px] truncate">
-              {user.hospital_name}
-            </div>
+            <nav className="hidden md:flex items-center gap-1 shrink-0">
+              {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-[18px] h-[18px] shrink-0" />, pathname === "/")}
+              {!isAdmin &&
+                navLink("/referrals/new", "New Referral", <FilePlus2 className="w-[18px] h-[18px] shrink-0" />, pathname === "/referrals/new")}
+              {navLink(
+                "/admin",
+                isAdmin ? "Network & Audit" : "My Hospital & Logs",
+                <ShieldCheck className="w-[18px] h-[18px] shrink-0" />,
+                pathname.startsWith("/admin")
+              )}
+            </nav>
           </div>
 
-          <button
-            type="button"
-            disabled={signingOut}
-            onClick={logout}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-rose-600 hover:border-rose-600 hover:text-white dark:hover:bg-rose-600 disabled:opacity-60 text-xs font-medium transition cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
-          </button>
-        </div>
-      </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeToggle />
 
-      {/* Mobile nav */}
-      <nav className="md:hidden flex items-center gap-1 px-4 pb-2 overflow-x-auto">
-        {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-4 h-4" />, pathname === "/")}
-        {!isAdmin && navLink("/referrals/new", "New Referral", <FilePlus2 className="w-4 h-4" />, pathname === "/referrals/new")}
-        {navLink("/admin", isAdmin ? "Network & Audit" : "My Hospital & Logs", <ShieldCheck className="w-4 h-4" />, pathname.startsWith("/admin"))}
-      </nav>
-    </header>
+            {!isAdmin && (
+              <div className="relative shrink-0" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen((v) => !v)}
+                  className="relative w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+                  aria-label={`Notifications (${unreadCount} unread)`}
+                >
+                  <Bell className="w-5 h-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] px-1.5 py-0.5 text-xs font-bold bg-rose-500 text-white rounded-full text-center leading-none">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="absolute right-0 mt-2 w-96 max-w-[90vw] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
+                    <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
+                          Incoming Referrals
+                        </div>
+                        <div className="text-sm text-slate-500 dark:text-slate-400">{user.hospital_name}</div>
+                      </div>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={markAllRead}
+                          className="text-sm text-teal-600 dark:text-teal-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <CheckCheck className="w-4 h-4" /> Mark all read
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                      {notifications.length === 0 ? (
+                        <div className="p-6 text-center text-base text-slate-500 dark:text-slate-400">
+                          No incoming referral alerts yet.
+                        </div>
+                      ) : (
+                        notifications.map((n) => (
+                          <button
+                            type="button"
+                            key={n.notification_id}
+                            onClick={() => {
+                              setNotifOpen(false);
+                              router.push(`/referrals/${n.referral_id}`);
+                            }}
+                            className={`block w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer ${
+                              n.is_read ? "" : "bg-teal-50/60 dark:bg-teal-950/30"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white">
+                                {n.referral_id}
+                              </span>
+                              {!n.is_read && (
+                                <span className="px-2 py-0.5 text-xs font-bold bg-teal-600 text-white rounded">NEW</span>
+                              )}
+                            </div>
+                            <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 mt-1">{n.message}</p>
+                            <p className="text-xs text-slate-400 mt-1">{formatDateTime(n.created_at)}</p>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="hidden xl:block pl-3 border-l border-slate-200 dark:border-slate-800 text-right shrink-0">
+              <div className="text-sm font-semibold leading-tight text-slate-900 dark:text-white">{user.incharge}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 leading-tight max-w-[180px] truncate">
+                {user.hospital_name}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={signingOut}
+              onClick={logout}
+              className="h-10 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/80 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:border-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white disabled:opacity-60 text-sm sm:text-base font-semibold shadow-2xs transition cursor-pointer"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile nav */}
+        <nav className="md:hidden flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto">
+          {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-5 h-5" />, pathname === "/")}
+          {!isAdmin && navLink("/referrals/new", "New Referral", <FilePlus2 className="w-5 h-5" />, pathname === "/referrals/new")}
+          {navLink("/admin", isAdmin ? "Network & Audit" : "My Hospital & Logs", <ShieldCheck className="w-5 h-5" />, pathname.startsWith("/admin"))}
+        </nav>
+      </header>
+    </>
   );
 }

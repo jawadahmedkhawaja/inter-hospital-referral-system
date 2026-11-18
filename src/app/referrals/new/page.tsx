@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { Alert, ReferralFormSkeleton, formatDateTime } from "@/components/ui";
+import { Alert, HospitalLogo, ReferralFormSkeleton, formatDateTime } from "@/components/ui";
 import { TEXT_RULES, validateReferralInput, type ReferralField, type ValidationIssue } from "@/lib/validation";
 
 interface ReceivingOption {
@@ -151,7 +151,7 @@ export default function NewReferralPage() {
   if (result) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10 space-y-5">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-7 shadow-xs space-y-5">
+        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 p-7 shadow-xs space-y-5">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
             <div>
@@ -281,14 +281,23 @@ export default function NewReferralPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div>
-        <Link href="/" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white inline-flex items-center gap-1">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-        </Link>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-2">New Patient Referral</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Referring Hospital: <strong>{user.hospital_name}</strong> · Submitted by {user.incharge}
-        </p>
+      <div className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <HospitalLogo
+            src={user.hospital_image}
+            name={user.hospital_name}
+            className="w-16 h-16 rounded-2xl ring-2 ring-teal-500/35 shadow-sm"
+          />
+          <div>
+            <Link href="/" className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white inline-flex items-center gap-1.5">
+              <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+            </Link>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">New Patient Referral</h1>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+              Referring Hospital: <strong>{user.hospital_name}</strong> ({user.hospital_location}) · {user.incharge}
+            </p>
+          </div>
+        </div>
       </div>
 
       {formError && <Alert tone="error">{formError}</Alert>}
@@ -388,8 +397,8 @@ export default function NewReferralPage() {
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-      <h2 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h2>
+    <section className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+      <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
       {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">{children}</div>
     </section>

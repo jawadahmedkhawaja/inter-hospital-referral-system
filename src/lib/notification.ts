@@ -79,3 +79,27 @@ export function getHospitalNotifications(hospitalId: string): NotificationRecord
     `)
     .all(hospitalId) as unknown as NotificationRecord[];
 }
+
+export function notifyReferralDecision(params: {
+  referralId: string;
+  referringHospitalId: string;
+  receivingHospitalName: string;
+  patientName: string;
+  status: "ACCEPTED" | "REJECTED";
+  responseNote: string | null;
+}): void {
+  const db = getDb();
+  const verb = params.status === "ACCEPTED" ? "ACCEPTED" : "REJECTED";
+  const reasonPart = params.responseNote ? ` — ${params.responseNote}` : "";
+  const message = `${verb}: ${params.receivingHospitalName} ${params.status.toLowerCase()} referral ${params.referralId} for ${params.patientName}${reasonPart}.`;
+  db.prepare(`
+    INSERT INTO Notification (notification_id, referral_id, receiving_hospital_id, message, is_read, delivery_status, created_at)
+    VALUES (?, ?, ?, ?, 0, 'DELIVERED', ?)
+  `).run(
+    generateUniqueId(db, "Notification", "NOTIF", 5),
+    params.referralId,
+    params.referringHospitalId,
+    message,
+    new Date().toISOString()
+  );
+}

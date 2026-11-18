@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
         if (!isAdmin) return bad("Only the Network Admin can create hospitals.", 403);
         const hospital_name = text(body.hospital_name);
         const hospital_location = text(body.hospital_location);
+        const hospital_image = text(body.hospital_image, 500) || null;
         const incharge = text(body.incharge);
         const incharge_email = text(body.incharge_email).toLowerCase();
         const password = typeof body.password === "string" ? body.password : "";
@@ -71,9 +72,9 @@ export async function POST(req: NextRequest) {
         const hospital_id = withTransaction(db, () => {
           const id = generateUniqueId(db, "Hospital", "HOSP", 3);
           db.prepare(`
-            INSERT INTO Hospital (hospital_id, hospital_name, hospital_location, incharge, incharge_email, password_hash, role, is_active)
-            VALUES (?, ?, ?, ?, ?, ?, 'HOSPITAL_INCHARGE', 1)
-          `).run(id, hospital_name, hospital_location, incharge, incharge_email, hashPassword(password));
+            INSERT INTO Hospital (hospital_id, hospital_name, hospital_location, hospital_image, incharge, incharge_email, password_hash, role, is_active)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'HOSPITAL_INCHARGE', 1)
+          `).run(id, hospital_name, hospital_location, hospital_image, incharge, incharge_email, hashPassword(password));
 
           const insertDept = db.prepare("INSERT INTO Department (dept_id, dept_name, hospital_id) VALUES (?, ?, ?)");
           for (const name of departments) insertDept.run(generateUniqueId(db, "Department", "DEPT", 3), name, id);
@@ -100,6 +101,8 @@ export async function POST(req: NextRequest) {
 
         const hospital_name = text(body.hospital_name);
         const hospital_location = text(body.hospital_location);
+        const hospital_image =
+          body.hospital_image === undefined ? (existing.hospital_image ?? null) : text(body.hospital_image, 500) || null;
         const incharge = text(body.incharge);
         const incharge_email = text(body.incharge_email).toLowerCase();
         const password = typeof body.password === "string" ? body.password : "";
@@ -117,9 +120,9 @@ export async function POST(req: NextRequest) {
 
         db.prepare(`
           UPDATE Hospital
-          SET hospital_name = ?, hospital_location = ?, incharge = ?, incharge_email = ?, is_active = ?
+          SET hospital_name = ?, hospital_location = ?, hospital_image = ?, incharge = ?, incharge_email = ?, is_active = ?
           WHERE hospital_id = ?
-        `).run(hospital_name, hospital_location, incharge, incharge_email, is_active, hospital_id);
+        `).run(hospital_name, hospital_location, hospital_image, incharge, incharge_email, is_active, hospital_id);
         if (password) {
           db.prepare("UPDATE Hospital SET password_hash = ? WHERE hospital_id = ?").run(hashPassword(password), hospital_id);
         }

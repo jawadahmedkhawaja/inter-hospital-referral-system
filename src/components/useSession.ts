@@ -8,6 +8,7 @@ export interface ClientSessionUser {
   hospital_id: string;
   hospital_name: string;
   hospital_location: string;
+  hospital_image?: string | null;
   incharge: string;
   incharge_email: string;
   role: Role;
@@ -16,6 +17,8 @@ export interface ClientSessionUser {
 export interface DemoAccount {
   hospital_id: string;
   hospital_name: string;
+  hospital_location?: string;
+  hospital_image?: string | null;
   incharge: string;
   incharge_email: string;
   role: Role;

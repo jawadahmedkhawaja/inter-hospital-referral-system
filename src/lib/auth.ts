@@ -9,6 +9,7 @@ export interface SessionUser {
   hospital_id: string;
   hospital_name: string;
   hospital_location: string;
+  hospital_image: string | null;
   incharge: string;
   incharge_email: string;
   role: Role;
@@ -58,6 +59,7 @@ export function verifySessionToken(token: string): SessionUser | null {
         hospital_id: adminRecord.admin_id,
         hospital_name: "Network & Audit Administration",
         hospital_location: "Central Network Governance",
+        hospital_image: null,
         incharge: adminRecord.admin_name,
         incharge_email: adminRecord.admin_email,
         role: "NETWORK_ADMIN",
@@ -74,6 +76,7 @@ export function verifySessionToken(token: string): SessionUser | null {
       hospital_id: record.hospital_id,
       hospital_name: record.hospital_name,
       hospital_location: record.hospital_location,
+      hospital_image: record.hospital_image ?? null,
       incharge: record.incharge,
       incharge_email: record.incharge_email,
       role: record.role,

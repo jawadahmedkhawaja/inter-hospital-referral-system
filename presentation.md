@@ -78,8 +78,8 @@ CareTransfer provides a complete clinical workflow from the moment a referring H
 
 | Role | Database Table | Data & Log Visibility | Core Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Referring Hospital In-Charge** (`HOSPITAL_INCHARGE`) | `Hospital` (`HOSP-001`..`004`) | **Own Hospital Only** (Outgoing & Incoming referrals, own departments, own audit logs) | Creates patient referrals, documents pre-referral treatment, selects receiving hospital & department, retries failed notifications. |
-| **Receiving Hospital In-Charge** (`HOSPITAL_INCHARGE`) | `Hospital` (`HOSP-001`..`004`) | **Own Hospital Only** (Incoming & Outgoing referrals, own departments, own audit logs) | Receives real-time notifications, reviews clinical & treatment summaries, prints admission preparation sheets, records escalation exceptions. |
+| **Referring Hospital In-Charge** (`HOSPITAL_INCHARGE`) | `Hospital` (`HOSP-001`..`003`) | **Own Hospital Only** (Outgoing & Incoming referrals, own departments, own audit logs) | Creates patient referrals, documents pre-referral treatment, selects receiving hospital & department, retries failed notifications. |
+| **Receiving Hospital In-Charge** (`HOSPITAL_INCHARGE`) | `Hospital` (`HOSP-001`..`003`) | **Own Hospital Only** (Incoming & Outgoing referrals, own departments, own audit logs) | Receives real-time notifications, reviews clinical & treatment summaries, prints admission preparation sheets, records escalation exceptions. |
 | **Network & Audit Administrator** (`NETWORK_ADMIN`) | `Admin` (`ADM-001`) | **Full Network Visibility** (All hospitals, all departments, all referrals with full details, all audit logs) | Registers/edits hospitals & In-Charges, activates/deactivates hospitals, manages departments across the network, inspects full referrals & immutable audit trails. |
 
 **Speaker Notes**:
@@ -284,19 +284,18 @@ Security rules are enforced not only in application code, but directly inside th
 - **Email & Password Authentication (`/login`)**:
   - Authenticates against `Admin` first, then `Hospital`.
   - Verifies active status (`is_active === 1`) and `scrypt` password hash with constant-time comparison (`crypto.timingSafeEqual`).
-- **One-Click Demo Account Cards**:
-  - **4 Hospital In-Charge Accounts**:
-    - `HOSP-001`: City General Hospital (Dr. Ayesha Khan)
-    - `HOSP-002`: Metro Cardiac & Trauma Center (Dr. Usman Tariq)
-    - `HOSP-003`: National Children & Women Hospital (Dr. Sana Mir)
-    - `HOSP-004`: Al-Shifa Regional Medical Complex (Dr. Bilal Ahmed)
+- **One-Click Demo Account Cards (With Hospital Photo Logos)**:
+  - **3 Hospital In-Charge Accounts**:
+    - `HOSP-001`: **CMH MZD** — Muzaffarabad, AJK (`incharge@cmhmzd.org`)
+    - `HOSP-002`: **DHQ Athmuqam** — Athmuqam, District Neelum AJK (`incharge@dhqathmuqam.org`)
+    - `HOSP-003`: **DHQ Keil** — Keil, District Neelum AJK (`incharge@dhqkeil.org`)
   - **1 Network & Audit Admin Account**:
-    - `ADM-001`: Sardar Mir Aftab Ali Khan (`admin@caretransfer.org`)
-- **Smooth Session Lifecycle**:
-  - Skeleton loading states during session verification and direct `window.location.replace("/login")` on sign-out to prevent route bounce.
+    - `ADM-001`: Network & Audit Administrator (`admin@referralnet.org`)
+- **Smooth Session & Branding**:
+  - Large, accessible login card (`max-w-xl`), generous inputs/buttons, and hospital-specific photo backgrounds & logos across every authenticated hospital page.
 
 **Speaker Notes**:
-The sign-in page provides both standard credential login and instant one-click demo buttons for all four hospitals and the Network Administrator, making live evaluation and grading effortless.
+The sign-in page provides both standard credential login and instant one-click demo buttons for all three AJK hospitals and the Network Administrator, making live evaluation and grading effortless.
 
 ---
 
@@ -376,7 +375,7 @@ When a receiving hospital prepares for a patient's arrival, clicking "Print Refe
   - Features a **"+ Add New Department"** button at the very end of the department list that expands an inline form to add a new specialty department.
   - Views **only their own hospital's Audit Log** (`Audit Log` tab).
 - **For Network & Audit Administrators (`Network & Audit Administration`)**:
-  - Views and edits **all hospitals** (`HOSP-001`..`HOSP-004`), adds new hospitals, toggles active/deactivated status, and manages departments for any hospital.
+  - Views and edits **all hospitals** (`HOSP-001`..`HOSP-003`), adds new hospitals with custom logos, toggles active/deactivated status, and manages departments for any hospital.
   - Inspects the **All Network Referrals (Full Details)** tab with direct **Open** links to view and print any referral sheet.
   - Audits the complete **System-Wide Immutable Audit Log** across all hospitals and administrative actions.
 
@@ -387,25 +386,24 @@ The `/admin` route adapts dynamically to the user's role. Hospital In-Charges ma
 
 ## Slide 17: Rich Seeded Dataset & Live Verification Scenarios
 **Title**: Pre-Seeded Multi-Hospital Dataset & Demo Scenarios  
-**Subtitle**: Ready-to-Run Database with 4 Hospitals, 15 Departments & 24 Clinical Referrals  
+**Subtitle**: Ready-to-Run Database with 3 AJK Hospitals, 13 Departments & 18 Clinical Referrals  
 
 **Content**:
-- **Comprehensive Seed Data (`src/lib/db.ts` & `npm run seed`)**:
-  - **1 Network Admin (`ADM-001`)** + **4 Active Hospitals (`HOSP-001`..`HOSP-004`)** across 15 specialty departments.
-  - **24 Realistic Patients & 24 Referrals**:
+- **Comprehensive Seed Data (`src/lib/db.ts` & `npm run db:seed`)**:
+  - **1 Network Admin (`ADM-001`)** + **3 Active Hospitals (`HOSP-001`: CMH MZD, `HOSP-002`: DHQ Athmuqam, `HOSP-003`: DHQ Keil)** across 13 specialty departments.
+  - **18 Realistic Patients & 18 Referrals**:
     - Balanced so **every hospital has 6 Incoming and 6 Outgoing referrals** across `EMERGENCY`, `URGENT`, and `ROUTINE` priorities.
-    - Includes **2 Failed Notifications** (`REF-20250225-904512`, `REF-20250225-918207`) to demonstrate alert retry.
-    - Includes **2 Recorded Escalation Exceptions** (`REF-20250225-774920`, `REF-20250225-883419`) to demonstrate policy compliance.
-  - **~50 Immutable Audit Log Entries** covering logins, submissions, views, alert failures, and escalations.
+    - Includes **2 Failed Notifications** to demonstrate alert retry and **2 Recorded Escalation Exceptions** to demonstrate policy compliance.
+  - **Immutable Audit Log Entries** covering logins, submissions, views, alert failures, and escalations.
 - **5-Step Live Demo Checklist**:
-  1. Sign in as **City General (`HOSP-001`)** -> Inspect dashboard charts & submit a new referral to **Metro Cardiac (`HOSP-002`)**.
-  2. Test notification failure simulation & click **Retry Notification**.
-  3. Sign in as **Metro Cardiac (`HOSP-002`)** -> Open unread notification -> Click **Print Referral Sheet**.
+  1. Sign in as **CMH MZD (`HOSP-001`)** -> Inspect large-type dashboard charts & submit a new referral to **DHQ Athmuqam (`HOSP-002`)**.
+  2. Test failed notification retry workflow on pending alerts.
+  3. Sign in as **DHQ Athmuqam (`HOSP-002`)** -> Open unread notification -> Click **Print Admission Sheet**.
   4. Open **My Hospital & Departments** -> Click **+ Add New Department** at the bottom of the department list.
-  5. Sign in as **Network Admin (`ADM-001`)** -> Inspect all hospitals, full network referrals, and the immutable system audit log.
+  5. Sign in as **Network Admin (`ADM-001`)** -> Inspect all hospitals (`CMH MZD`, `DHQ Athmuqam`, `DHQ Keil`), full network referrals, and the immutable system audit log.
 
 **Speaker Notes**:
-To make testing and demonstration immediate, the database seeds 24 realistic clinical referrals—6 incoming and 6 outgoing for every hospital—along with failed notifications, escalation exceptions, and 50 audit entries so every chart and table is richly populated out of the box.
+To make testing and demonstration immediate, the database seeds 18 realistic clinical referrals across CMH MZD, DHQ Athmuqam, and DHQ Keil—6 incoming and 6 outgoing for every hospital—along with failed notifications and escalation exceptions so every chart and table is richly populated out of the box.
 
 ---
 

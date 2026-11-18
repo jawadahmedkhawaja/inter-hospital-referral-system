@@ -1,5 +1,33 @@
 import React from "react";
-import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
+import { AlertTriangle, Building2, CheckCircle2, Info, XCircle } from "lucide-react";
+
+export function HospitalLogo({
+  src,
+  name,
+  className = "w-12 h-12 rounded-xl",
+}: {
+  src?: string | null;
+  name: string;
+  className?: string;
+}) {
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={`${name} logo`}
+        className={`object-cover object-center shrink-0 border border-slate-200 dark:border-slate-700 shadow-xs bg-slate-100 dark:bg-slate-800 ${className}`}
+      />
+    );
+  }
+  return (
+    <div
+      className={`shrink-0 flex items-center justify-center bg-teal-600/10 text-teal-700 dark:text-teal-300 border border-teal-500/30 ${className}`}
+      aria-hidden="true"
+    >
+      <Building2 className="w-1/2 h-1/2" />
+    </div>
+  );
+}
 
 export function UrgencyBadge({ urgency }: { urgency: string }) {
   const styles: Record<string, string> = {
@@ -8,8 +36,32 @@ export function UrgencyBadge({ urgency }: { urgency: string }) {
     ROUTINE: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30",
   };
   return (
-    <span className={`px-2.5 py-0.5 text-[11px] font-semibold tracking-wide rounded-full border ${styles[urgency] ?? styles.ROUTINE}`}>
+    <span className={`px-3 py-1 text-xs font-semibold tracking-wide rounded-full border ${styles[urgency] ?? styles.ROUTINE}`}>
       {urgency}
+    </span>
+  );
+}
+
+export function StatusBadge({ status }: { status?: string | null }) {
+  const val = status ?? "PENDING";
+  const config: Record<string, { label: string; style: string }> = {
+    ACCEPTED: {
+      label: "Accepted",
+      style: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/35",
+    },
+    REJECTED: {
+      label: "Rejected",
+      style: "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/35",
+    },
+    PENDING: {
+      label: "Pending Acceptance",
+      style: "bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/35",
+    },
+  };
+  const c = config[val] ?? config.PENDING;
+  return (
+    <span className={`px-3 py-1 text-xs font-semibold tracking-wide rounded-full border ${c.style}`}>
+      {c.label}
     </span>
   );
 }
@@ -72,82 +124,56 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function DashboardContentSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard data">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex items-center justify-between">
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-28" />
-              <Skeleton className="h-7 w-14" />
-            </div>
-            <Skeleton className="h-10 w-10 rounded-xl" />
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-          <Skeleton className="h-4 w-36" />
-          <div className="flex items-end justify-around gap-4 h-36 pt-4">
-            <Skeleton className="h-24 w-12 rounded-t-md" />
-            <Skeleton className="h-16 w-12 rounded-t-md" />
-            <Skeleton className="h-20 w-12 rounded-t-md" />
-          </div>
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start" aria-busy="true" aria-label="Loading dashboard data">
+      <div className="md:col-span-5 bg-white/92 dark:bg-slate-900/92 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="p-5 border-b border-slate-200 dark:border-slate-800">
+          <Skeleton className="h-6 w-32" />
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-          <Skeleton className="h-4 w-40" />
-          <div className="space-y-3 pt-2">
+        <div className="p-5 space-y-5">
+          <div className="grid grid-cols-2 gap-3.5">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="space-y-1.5">
-                <div className="flex justify-between">
-                  <Skeleton className="h-3 w-36" />
-                  <Skeleton className="h-3 w-6" />
-                </div>
-                <Skeleton className="h-2.5 w-full rounded-full" />
+              <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-8 w-14" />
               </div>
             ))}
           </div>
-        </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-          <Skeleton className="h-4 w-44" />
-          <div className="flex items-center justify-center gap-6 py-4">
-            <Skeleton className="w-24 h-24 rounded-full" />
-            <div className="space-y-2.5">
-              <Skeleton className="h-3.5 w-28" />
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-3 w-20" />
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+            <Skeleton className="h-5 w-40" />
+            <div className="flex items-end justify-around gap-4 h-36 pt-4">
+              <Skeleton className="h-24 w-10 rounded-t-md" />
+              <Skeleton className="h-16 w-10 rounded-t-md" />
+              <Skeleton className="h-20 w-10 rounded-t-md" />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
-            <Skeleton className="h-9 w-32 rounded-xl" />
-            <Skeleton className="h-9 w-32 rounded-xl" />
+      <div className="md:col-span-7 bg-white/92 dark:bg-slate-900/92 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="p-5 border-b border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="flex gap-2.5">
+            <Skeleton className="h-10 w-36 rounded-xl" />
+            <Skeleton className="h-10 w-36 rounded-xl" />
           </div>
-          <div className="flex gap-2">
-            <Skeleton className="h-9 w-56 rounded-xl" />
-            <Skeleton className="h-9 w-36 rounded-xl" />
+          <div className="flex gap-2.5">
+            <Skeleton className="h-10 flex-1 rounded-xl" />
+            <Skeleton className="h-10 w-32 rounded-xl" />
           </div>
         </div>
         <div className="divide-y divide-slate-200 dark:divide-slate-800">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="p-5 flex items-center justify-between gap-4">
-              <div className="space-y-2.5 flex-1">
-                <div className="flex items-center gap-2.5">
-                  <Skeleton className="h-6 w-36 rounded-lg" />
-                  <Skeleton className="h-5 w-20 rounded-full" />
-                  <Skeleton className="h-4 w-40" />
-                </div>
-                <Skeleton className="h-3.5 w-3/4" />
-                <div className="flex gap-4">
-                  <Skeleton className="h-3 w-44" />
-                  <Skeleton className="h-3 w-32" />
-                </div>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="p-6 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <Skeleton className="h-6 w-36 rounded-lg" />
+                <Skeleton className="h-5 w-24 rounded-full" />
+                <Skeleton className="h-5 w-28 rounded-full" />
               </div>
-              <Skeleton className="h-5 w-5 rounded-md" />
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-4 w-full" />
+              <div className="flex gap-4">
+                <Skeleton className="h-4 w-44" />
+                <Skeleton className="h-4 w-32" />
+              </div>
             </div>
           ))}
         </div>

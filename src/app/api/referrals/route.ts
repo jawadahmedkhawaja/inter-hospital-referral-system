@@ -100,8 +100,8 @@ export async function POST(req: NextRequest) {
           referral_id, patient_id, referring_hospital_id, receiving_hospital_id,
           destination_department_id, referral_date, urgency, presenting_condition,
           referral_reason, clinical_details, investigations_done, medications_given,
-          procedures_performed, clinical_notes, submitted_by_incharge, notification_delivered
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+          procedures_performed, clinical_notes, submitted_by_incharge, notification_delivered, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING')
       `).run(
         id, patientId, user.hospital_id, receiving.hospital_id, department.dept_id, now.toISOString(),
         data.urgency, data.presenting_condition, data.referral_reason, data.clinical_details,

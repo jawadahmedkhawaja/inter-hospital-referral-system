@@ -9,7 +9,7 @@ import type {
   NotificationRecord,
   ReferralFullView,
   ReferralRecord,
-} from "./db";
+} from "./db.ts";
 
 interface PatientRow {
   patient_id: string;
@@ -120,9 +120,11 @@ export class FallbackDatabaseSync {
       patient_mrn: p.national_id_or_mrn,
       referring_hospital_name: hRef.hospital_name,
       referring_hospital_location: hRef.hospital_location,
+      referring_hospital_image: hRef.hospital_image ?? null,
       referring_incharge: hRef.incharge,
       receiving_hospital_name: hRec.hospital_name,
       receiving_hospital_location: hRec.hospital_location,
+      receiving_hospital_image: hRec.hospital_image ?? null,
       receiving_incharge: hRec.incharge,
       destination_department_name: d.dept_name,
     };
@@ -139,6 +141,11 @@ export class FallbackDatabaseSync {
         }
         if (/SELECT COUNT\(\*\) AS adminCnt FROM Admin/i.test(norm)) {
           return { adminCnt: this.store.Admin.length };
+        }
+        if (/SELECT COUNT\(\*\) AS statusCnt FROM Referral WHERE status IN \('ACCEPTED', 'REJECTED'\)/i.test(norm)) {
+          return {
+            statusCnt: this.store.Referral.filter((r) => r.status === "ACCEPTED" || r.status === "REJECTED").length,
+          };
         }
         if (/SELECT COUNT\(\*\) AS cnt FROM Referral WHERE destination_department_id = \?/i.test(norm)) {
           const deptId = String(args[0] ?? "");
@@ -166,6 +173,10 @@ export class FallbackDatabaseSync {
         }
 
         // 4. Hospital queries
+        if (/SELECT hospital_name, hospital_image FROM Hospital WHERE hospital_id = 'HOSP-001'/i.test(norm)) {
+          const found = this.store.Hospital.find((h) => h.hospital_id === "HOSP-001");
+          return found ? { hospital_name: found.hospital_name, hospital_image: found.hospital_image ?? null } : undefined;
+        }
         if (/SELECT \* FROM Hospital WHERE incharge_email = \?/i.test(norm)) {
           const email = String(args[0] ?? "").toLowerCase();
           return this.store.Hospital.find((h) => h.incharge_email.toLowerCase() === email);
@@ -237,7 +248,7 @@ export class FallbackDatabaseSync {
         }
         if (/SELECT hospital_id, password_hash FROM Hospital WHERE hospital_id IN/i.test(norm)) {
           return this.store.Hospital.filter((h) =>
-            ["HOSP-001", "HOSP-002", "HOSP-003", "HOSP-004"].includes(h.hospital_id)
+            ["HOSP-001", "HOSP-002", "HOSP-003"].includes(h.hospital_id)
           ).map((h) => ({ hospital_id: h.hospital_id, password_hash: h.password_hash }));
         }
         if (/FROM Hospital/i.test(norm) && /ORDER BY CASE WHEN role = 'NETWORK_ADMIN'/i.test(norm)) {
@@ -320,23 +331,25 @@ export class FallbackDatabaseSync {
             hospital_id: String(args[0]),
             hospital_name: String(args[1]),
             hospital_location: String(args[2]),
-            incharge: String(args[3]),
-            incharge_email: String(args[4]),
-            password_hash: String(args[5]),
+            hospital_image: args[3] ? String(args[3]) : null,
+            incharge: String(args[4]),
+            incharge_email: String(args[5]),
+            password_hash: String(args[6]),
             role: "HOSPITAL_INCHARGE",
             is_active: 1,
           });
           this.persist();
           return;
         }
-        if (/UPDATE Hospital SET hospital_name = \?, hospital_location = \?, incharge = \?, incharge_email = \?, is_active = \? WHERE hospital_id = \?/i.test(norm)) {
-          const h = this.store.Hospital.find((x) => x.hospital_id === args[5]);
+        if (/UPDATE Hospital SET hospital_name = \?, hospital_location = \?, hospital_image = \?, incharge = \?, incharge_email = \?, is_active = \? WHERE hospital_id = \?/i.test(norm)) {
+          const h = this.store.Hospital.find((x) => x.hospital_id === args[6]);
           if (h) {
             h.hospital_name = String(args[0]);
             h.hospital_location = String(args[1]);
-            h.incharge = String(args[2]);
-            h.incharge_email = String(args[3]);
-            h.is_active = Number(args[4]);
+            h.hospital_image = args[2] ? String(args[2]) : null;
+            h.incharge = String(args[3]);
+            h.incharge_email = String(args[4]);
+            h.is_active = Number(args[5]);
             this.persist();
           }
           return;
@@ -376,7 +389,7 @@ export class FallbackDatabaseSync {
           return;
         }
         if (/INSERT INTO Referral/i.test(norm)) {
-          const hasEscalationCols = args.length >= 16;
+          const hasSeedCols = args.length >= 20;
           this.store.Referral.push({
             referral_id: String(args[0]),
             patient_id: String(args[1]),
@@ -393,12 +406,27 @@ export class FallbackDatabaseSync {
             procedures_performed: String(args[12]),
             clinical_notes: String(args[13]),
             submitted_by_incharge: String(args[14]),
-            notification_delivered: hasEscalationCols ? Number(args[15] ?? 0) : 0,
-            escalation_exception_reason: hasEscalationCols && args[16] ? String(args[16]) : null,
-            escalation_recorded_by: hasEscalationCols && args[17] ? String(args[17]) : null,
-            escalation_recorded_at: hasEscalationCols && args[18] ? String(args[18]) : null,
+            notification_delivered: hasSeedCols ? Number(args[15] ?? 0) : 0,
+            status: hasSeedCols ? ((args[16] as ReferralRecord["status"]) ?? "PENDING") : "PENDING",
+            response_note: hasSeedCols && args[17] ? String(args[17]) : null,
+            responded_by: hasSeedCols && args[18] ? String(args[18]) : null,
+            responded_at: hasSeedCols && args[19] ? String(args[19]) : null,
+            escalation_exception_reason: hasSeedCols && args[20] ? String(args[20]) : null,
+            escalation_recorded_by: hasSeedCols && args[21] ? String(args[21]) : null,
+            escalation_recorded_at: hasSeedCols && args[22] ? String(args[22]) : null,
           });
           this.persist();
+          return;
+        }
+        if (/UPDATE Referral SET status = \?, response_note = \?, responded_by = \?, responded_at = \? WHERE referral_id = \? AND status = 'PENDING'/i.test(norm)) {
+          const r = this.store.Referral.find((x) => x.referral_id === args[4] && x.status === "PENDING");
+          if (r) {
+            r.status = args[0] as ReferralRecord["status"];
+            r.response_note = args[1] ? String(args[1]) : null;
+            r.responded_by = args[2] ? String(args[2]) : null;
+            r.responded_at = args[3] ? String(args[3]) : null;
+            this.persist();
+          }
           return;
         }
         if (/UPDATE Referral SET notification_delivered = 1 WHERE referral_id = \?/i.test(norm)) {

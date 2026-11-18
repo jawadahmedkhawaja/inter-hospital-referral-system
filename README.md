@@ -23,8 +23,9 @@ A full-stack clinical web application for secure electronic patient referral, tr
 ### Key Features
 
 - **Role-Based Authentication & Session Security**:
-  - Dedicated `Admin` table (`ADM-001`) for **Network & Audit Administrators** and `Hospital` table (`HOSP-001`..`HOSP-004`) for **Hospital In-Charges**.
+  - Dedicated `Admin` table (`ADM-001`) for **Network & Audit Administrators** and `Hospital` table (`HOSP-001`..`HOSP-003`: **CMH MZD**, **DHQ Athmuqam**, **DHQ Keil**) for **Hospital In-Charges**.
   - Passwords hashed with `scrypt` and per-user random salt; sessions signed with `HMAC-SHA256` HTTP-only cookies.
+  - Each hospital's photo is displayed as both its page background and header/card logo across every hospital view.
 - **Interactive Analytics Dashboard**:
   - Visualizes **Referrals by Urgency** (`Emergency`, `Urgent`, `Routine`), **Incoming Referrals by Destination Department**, and **Notification Delivery Rate** (donut chart).
   - Filterable incoming and outgoing referral queues with instant search and priority filtering.
@@ -269,9 +270,10 @@ The application uses SQLite (`node:sqlite` in Node.js >= 22.13) with foreign key
 
 | Name              | Datatype | Notes                                    |
 | ----------------- | -------- | ---------------------------------------- |
-| hospital_id       | TEXT     | NOT NULL PRIMARY KEY (`HOSP-001`..`004`) |
+| hospital_id       | TEXT     | NOT NULL PRIMARY KEY (`HOSP-001`..`003`) |
 | hospital_name     | TEXT     | NOT NULL                                 |
 | hospital_location | TEXT     | NOT NULL                                 |
+| hospital_image    | TEXT     | NULLABLE (path/URL to hospital logo & background photo) |
 | incharge          | TEXT     | NOT NULL CHECK (length(incharge) <= 250) |
 | incharge_email    | TEXT     | NOT NULL UNIQUE COLLATE NOCASE           |
 | password_hash     | TEXT     | NOT NULL (`scrypt` with per-user salt)   |
@@ -362,7 +364,7 @@ npm install
 # 2. Copy environment variables (optional — defaults are provided)
 cp .env.example .env
 
-# 3. Reset & seed the SQLite database (24 referrals, 4 hospitals, 15 departments, 1 admin)
+# 3. Reset & seed the SQLite database (18 referrals, 3 AJK hospitals, 13 departments, 1 admin)
 npm run db:seed
 
 # 4. Start development server
@@ -381,10 +383,9 @@ npm start
 
 ### Seeded Demo Accounts (`.env`)
 
-| Role / Hospital                           | Email                          | Password       |
-| ----------------------------------------- | ------------------------------ | -------------- |
-| **Network & Audit Admin** (`ADM-001`)     | `admin@referralnet.org`        | `Admin@123`    |
-| **City General Hospital** (`HOSP-001`)    | `incharge@citygeneral.org`     | `Incharge@123` |
-| **Metro Cardiac & Neuro** (`HOSP-002`)    | `incharge@metroheart.org`      | `Incharge@123` |
-| **Regional Children & Women** (`HOSP-003`)| `incharge@stlukes.org`         | `Incharge@123` |
-| **Central Tertiary Care** (`HOSP-004`)    | `incharge@regionaltrauma.org`  | `Incharge@123` |
+| Role / Hospital                           | Address                         | Email                        | Password       |
+| ----------------------------------------- | ------------------------------- | ---------------------------- | -------------- |
+| **Network & Audit Admin** (`ADM-001`)     | Central Network Governance      | `admin@referralnet.org`      | `Admin@123`    |
+| **CMH MZD** (`HOSP-001`)                  | Muzaffarabad, AJK               | `incharge@cmhmzd.org`        | `Incharge@123` |
+| **DHQ Athmuqam** (`HOSP-002`)             | Athmuqam, District Neelum AJK   | `incharge@dhqathmuqam.org`   | `Incharge@123` |
+| **DHQ Keil** (`HOSP-003`)                 | Keil, District Neelum AJK       | `incharge@dhqkeil.org`       | `Incharge@123` |

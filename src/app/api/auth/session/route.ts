@@ -20,6 +20,8 @@ export async function GET() {
           ...getHospitalsWithDepartments({ activeOnly: true }).map((h) => ({
             hospital_id: h.hospital_id,
             hospital_name: h.hospital_name,
+            hospital_location: h.hospital_location,
+            hospital_image: h.hospital_image ?? null,
             incharge: h.incharge,
             incharge_email: h.incharge_email,
             role: h.role,
@@ -29,6 +31,8 @@ export async function GET() {
           ...admins.map((a) => ({
             hospital_id: a.admin_id,
             hospital_name: "Network & Audit Administration",
+            hospital_location: "Central Network Governance",
+            hospital_image: null,
             incharge: a.admin_name,
             incharge_email: a.admin_email,
             role: "NETWORK_ADMIN" as const,

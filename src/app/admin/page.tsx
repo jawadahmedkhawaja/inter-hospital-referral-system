@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Plus, Save, Trash2, X } from "lucide-react";
 import { useSession } from "@/components/useSession";
-import { AdminContentSkeleton, Alert, formatDateTime } from "@/components/ui";
+import { AdminContentSkeleton, Alert, HospitalLogo, formatDateTime } from "@/components/ui";
 import type { AuditLogRecord, DepartmentRecord, PublicHospital } from "@/lib/db";
 
 interface Hospital extends PublicHospital {
@@ -33,7 +33,7 @@ async function postAdmin(payload: Record<string, unknown>): Promise<{ ok: boolea
 }
 
 const input =
-  "w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-teal-600";
+  "w-full px-3.5 py-2.5 text-sm sm:text-base rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-teal-600";
 
 export default function AdminPage() {
   const { user } = useSession(true);
@@ -83,25 +83,39 @@ export default function AdminPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-          {isAdmin ? "Network & Audit Administration" : "My Hospital & Logs"}
-        </h1>
+      <div className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-xs flex items-center gap-4">
+        {!isAdmin && user.hospital_image && (
+          <HospitalLogo
+            src={user.hospital_image}
+            name={user.hospital_name}
+            className="w-16 h-16 rounded-2xl ring-2 ring-teal-500/35 shadow-sm"
+          />
+        )}
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+            {isAdmin ? "Network & Audit Administration" : "My Hospital & Logs"}
+          </h1>
+          {!isAdmin && (
+            <p className="text-base text-slate-600 dark:text-slate-300 mt-1">
+              {user.hospital_name} · {user.hospital_location}
+            </p>
+          )}
+        </div>
       </div>
 
       {loadError && <Alert tone="error">{loadError}</Alert>}
       {feedback && <Alert tone={feedback.tone}>{feedback.text}</Alert>}
 
-      <div className="flex gap-2">
+      <div className="flex gap-2.5">
         {(["HOSPITALS", "AUDIT"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition ${
+            className={`px-5 py-2.5 rounded-xl text-sm sm:text-base font-semibold cursor-pointer transition ${
               tab === t
                 ? "bg-teal-600 text-white shadow-xs"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                : "bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             {t === "HOSPITALS"
@@ -127,39 +141,39 @@ export default function AdminPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
+        <div className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
             <input
               value={auditFilter}
               onChange={(e) => setAuditFilter(e.target.value)}
               placeholder="Filter by action, user, reference…"
               aria-label="Filter audit log"
-              className="px-3.5 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white w-72 outline-none focus:border-teal-600"
+              className="px-4 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white w-80 outline-none focus:border-teal-600"
             />
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-left border-b border-slate-200 dark:border-slate-800">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-left border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-4 py-3 whitespace-nowrap">Time</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">User</th>
-                  <th className="px-4 py-3">Target</th>
-                  <th className="px-4 py-3">Details</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Time</th>
+                  <th className="px-5 py-3.5">Action</th>
+                  <th className="px-5 py-3.5">User</th>
+                  <th className="px-5 py-3.5">Target</th>
+                  <th className="px-5 py-3.5">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {logs.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-slate-500">No audit entries.</td>
+                    <td colSpan={5} className="px-5 py-8 text-center text-base text-slate-500">No audit entries.</td>
                   </tr>
                 )}
                 {logs.map((l) => (
                   <tr key={l.audit_id} className="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="px-4 py-2.5 whitespace-nowrap text-slate-500 dark:text-slate-400">{formatDateTime(l.created_at)}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-5 py-3 whitespace-nowrap text-slate-500 dark:text-slate-400">{formatDateTime(l.created_at)}</td>
+                    <td className="px-5 py-3">
                       <span
-                        className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold ${
+                        className={`px-2.5 py-1 rounded-md font-mono text-xs font-semibold ${
                           /FAILED|UNAUTHORIZED/.test(l.action)
                             ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
                             : /ESCALATION/.test(l.action)
@@ -170,12 +184,12 @@ export default function AdminPage() {
                         {l.action}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 whitespace-nowrap">
-                      {l.actor_incharge}
-                      <div className="text-slate-400">{l.actor_hospital_name ?? l.actor_hospital_id}</div>
+                    <td className="px-5 py-3 whitespace-nowrap">
+                      <span className="font-medium text-slate-900 dark:text-white">{l.actor_incharge}</span>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{l.actor_hospital_name ?? l.actor_hospital_id}</div>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px]">{l.target_id}</td>
-                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300 max-w-xl">{l.details}</td>
+                    <td className="px-5 py-3 font-mono text-xs sm:text-sm">{l.target_id}</td>
+                    <td className="px-5 py-3 text-slate-700 dark:text-slate-300 max-w-xl">{l.details}</td>
                   </tr>
                 ))}
               </tbody>
@@ -215,37 +229,44 @@ function HospitalDepartmentsView({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30">
-            {hospital.hospital_id}
-          </span>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">{hospital.hospital_name}</h2>
+      <div className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex items-center gap-4">
+        <HospitalLogo
+          src={hospital.hospital_image}
+          name={hospital.hospital_name}
+          className="w-16 h-16 rounded-2xl ring-2 ring-teal-500/35 shadow-sm"
+        />
+        <div>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="px-3 py-0.5 text-sm font-mono font-semibold rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30">
+              {hospital.hospital_id}
+            </span>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{hospital.hospital_name}</h2>
+          </div>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-1.5">
+            {hospital.hospital_location} · In-Charge: <strong className="text-slate-900 dark:text-white">{hospital.incharge}</strong> ({hospital.incharge_email})
+          </p>
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-          {hospital.hospital_location} · In-Charge: <strong className="text-slate-700 dark:text-slate-200">{hospital.incharge}</strong> ({hospital.incharge_email})
-        </p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+      <div className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
             Hospital Departments ({hospital.departments.length})
           </h3>
         </div>
 
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {hospital.departments.length === 0 && (
-            <li className="px-6 py-8 text-center text-xs text-slate-500">No departments added yet.</li>
+            <li className="px-6 py-8 text-center text-sm text-slate-500">No departments added yet.</li>
           )}
           {hospital.departments.map((d, index) => (
-            <li key={d.dept_id} className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+            <li key={d.dept_id} className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono text-slate-400 w-5">{index + 1}.</span>
-                <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                <span className="text-sm font-mono text-slate-400 w-6">{index + 1}.</span>
+                <span className="px-2.5 py-0.5 text-xs font-mono rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
                   {d.dept_id}
                 </span>
-                <span className="text-sm font-medium text-slate-900 dark:text-white">{d.dept_name}</span>
+                <span className="text-base font-medium text-slate-900 dark:text-white">{d.dept_name}</span>
               </div>
               <button
                 type="button"
@@ -255,27 +276,27 @@ function HospitalDepartmentsView({
                     run({ action: "DELETE_DEPARTMENT", dept_id: d.dept_id }, `Removed ${d.dept_name}.`);
                   }
                 }}
-                className="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-sm text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1.5 transition cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Remove
+                <Trash2 className="w-4 h-4" /> Remove
               </button>
             </li>
           ))}
         </ul>
 
-        <div className="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20">
+        <div className="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
           {!formOpen ? (
             <button
               type="button"
               onClick={() => setFormOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs"
+              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4" /> Add New Department
             </button>
           ) : (
             <form onSubmit={submitDept} className="space-y-3 max-w-md">
               <div className="flex items-center justify-between">
-                <label htmlFor="new-dept-name" className="block text-xs font-bold text-slate-900 dark:text-white">
+                <label htmlFor="new-dept-name" className="block text-sm font-bold text-slate-900 dark:text-white">
                   New Department Name <span className="text-rose-600">*</span>
                 </label>
                 <button
@@ -302,7 +323,7 @@ function HospitalDepartmentsView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? "Adding…" : "Save Department"}
                 </button>
@@ -312,7 +333,7 @@ function HospitalDepartmentsView({
                     setFormOpen(false);
                     setDeptName("");
                   }}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -331,6 +352,7 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
   const [form, setForm] = useState({
     hospital_name: "",
     hospital_location: "",
+    hospital_image: "",
     incharge: "",
     incharge_email: "",
     password: "",
@@ -342,7 +364,7 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs"
+        className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs"
       >
         <Plus className="w-4 h-4" /> Add Hospital
       </button>
@@ -359,18 +381,19 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
     setSaving(false);
     if (ok) {
       setOpen(false);
-      setForm({ hospital_name: "", hospital_location: "", incharge: "", incharge_email: "", password: "", departments: "" });
+      setForm({ hospital_name: "", hospital_location: "", hospital_image: "", incharge: "", incharge_email: "", password: "", departments: "" });
     }
   };
 
-  const field = (key: keyof typeof form, label: string, type = "text") => (
+  const field = (key: keyof typeof form, label: string, type = "text", required = true) => (
     <div>
-      <label htmlFor={`new-${key}`} className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-        {label} <span className="text-rose-600">*</span>
+      <label htmlFor={`new-${key}`} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+        {label} {required && <span className="text-rose-600">*</span>}
       </label>
       <input
         id={`new-${key}`}
         type={type}
+        required={required}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
         className={input}
@@ -379,21 +402,22 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
   );
 
   return (
-    <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl border border-teal-500/40 p-6 space-y-4 shadow-xs">
+    <form onSubmit={submit} className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-teal-500/40 p-6 space-y-4 shadow-xs">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">New Hospital &amp; In-Charge Account</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">New Hospital &amp; In-Charge Account</h2>
         <button type="button" onClick={() => setOpen(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer" aria-label="Close">
           <X className="w-4 h-4" />
         </button>
       </div>
       <div className="grid md:grid-cols-2 gap-4">
         {field("hospital_name", "Hospital name")}
-        {field("hospital_location", "Location")}
+        {field("hospital_location", "Address / Location")}
         {field("incharge", "In-Charge full name")}
         {field("incharge_email", "In-Charge email", "email")}
         {field("password", "Initial password (min 8 characters)", "password")}
-        <div>
-          <label htmlFor="new-departments" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+        {field("hospital_image", "Logo / Photo URL (optional)", "text", false)}
+        <div className="md:col-span-2">
+          <label htmlFor="new-departments" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Departments <span className="text-rose-600">*</span>
           </label>
           <textarea
@@ -409,7 +433,7 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
       <button
         type="submit"
         disabled={saving}
-        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
+        className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
       >
         {saving ? "Creating…" : "Create Hospital"}
       </button>
@@ -434,6 +458,7 @@ function EditableHospital({
   const [form, setForm] = useState({
     hospital_name: hospital.hospital_name,
     hospital_location: hospital.hospital_location,
+    hospital_image: hospital.hospital_image ?? "",
     incharge: hospital.incharge,
     incharge_email: hospital.incharge_email,
     password: "",
@@ -444,6 +469,7 @@ function EditableHospital({
     setForm({
       hospital_name: hospital.hospital_name,
       hospital_location: hospital.hospital_location,
+      hospital_image: hospital.hospital_image ?? "",
       incharge: hospital.incharge,
       incharge_email: hospital.incharge_email,
       password: "",
@@ -459,27 +485,36 @@ function EditableHospital({
   };
 
   return (
-    <div className={`bg-white dark:bg-slate-900 rounded-2xl border p-5 shadow-xs ${hospital.is_active ? "border-slate-200 dark:border-slate-800" : "border-slate-300 dark:border-slate-800 opacity-75"}`}>
+    <div className={`bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border p-6 shadow-xs ${hospital.is_active ? "border-slate-200 dark:border-slate-800" : "border-slate-300 dark:border-slate-800 opacity-75"}`}>
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              {hospital.hospital_id}
-            </span>
-            <span className="font-semibold text-slate-900 dark:text-white">{hospital.hospital_name}</span>
-            {isAdminAccount && <span className="px-2 py-0.5 text-[10px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 rounded-full">Network &amp; Audit Admin</span>}
-            {isSelf && !isAdminAccount && <span className="px-2 py-0.5 text-[10px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30 rounded-full">Your hospital</span>}
-            {!hospital.is_active && <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full">Inactive</span>}
+        <div className="flex items-center gap-4">
+          {!isAdminAccount && (
+            <HospitalLogo
+              src={hospital.hospital_image}
+              name={hospital.hospital_name}
+              className="w-16 h-16 rounded-2xl ring-2 ring-teal-500/30"
+            />
+          )}
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="px-2.5 py-0.5 text-xs font-mono font-semibold rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                {hospital.hospital_id}
+              </span>
+              <span className="text-lg font-bold text-slate-900 dark:text-white">{hospital.hospital_name}</span>
+              {isAdminAccount && <span className="px-2.5 py-0.5 text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 rounded-full">Network &amp; Audit Admin</span>}
+              {isSelf && !isAdminAccount && <span className="px-2.5 py-0.5 text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30 rounded-full">Your hospital</span>}
+              {!hospital.is_active && <span className="px-2.5 py-0.5 text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full">Inactive</span>}
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              {hospital.hospital_location} · {hospital.incharge} · <span className="font-mono">{hospital.incharge_email}</span>
+            </p>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {hospital.hospital_location} · {hospital.incharge} · <span className="font-mono">{hospital.incharge_email}</span>
-          </p>
         </div>
         {!editing && (
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer"
           >
             Edit Account
           </button>
@@ -494,10 +529,11 @@ function EditableHospital({
               ["hospital_location", "Location"],
               ["incharge", "In-Charge full name"],
               ["incharge_email", "In-Charge email"],
+              ["hospital_image", "Logo / Photo URL"],
             ] as const
           ).map(([key, label]) => (
             <div key={key}>
-              <label htmlFor={`${hospital.hospital_id}-${key}`} className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</label>
+              <label htmlFor={`${hospital.hospital_id}-${key}`} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</label>
               <input
                 id={`${hospital.hospital_id}-${key}`}
                 value={form[key]}
@@ -507,7 +543,7 @@ function EditableHospital({
             </div>
           ))}
           <div>
-            <label htmlFor={`${hospital.hospital_id}-password`} className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor={`${hospital.hospital_id}-password`} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Reset password (leave blank to keep current)
             </label>
             <input
@@ -530,14 +566,14 @@ function EditableHospital({
               type="button"
               onClick={save}
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5" /> {saving ? "Saving…" : "Save Changes"}
+              <Save className="w-4 h-4" /> {saving ? "Saving…" : "Save Changes"}
             </button>
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               Cancel
             </button>
@@ -547,10 +583,10 @@ function EditableHospital({
 
       {!isAdminAccount && (
         <div className="mt-4 border-t border-slate-100 dark:border-slate-800 pt-4">
-          <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Departments</div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-2.5">Departments</div>
+          <div className="flex flex-wrap gap-2">
             {hospital.departments.map((d) => (
-              <span key={d.dept_id} className="pl-2.5 pr-1.5 py-0.5 text-[11px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md flex items-center gap-1">
+              <span key={d.dept_id} className="pl-3 pr-2 py-1 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg flex items-center gap-1.5">
                 {d.dept_name}
                 <button
                   type="button"
@@ -563,7 +599,7 @@ function EditableHospital({
                   }}
                   className="p-0.5 text-slate-400 hover:text-rose-600 cursor-pointer"
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </span>
             ))}
@@ -582,10 +618,10 @@ function EditableHospital({
               onChange={(e) => setNewDept(e.target.value)}
               placeholder="New department name"
               aria-label={`New department for ${hospital.hospital_name}`}
-              className="px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white w-64 outline-none focus:border-teal-600"
+              className="px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white w-72 outline-none focus:border-teal-600"
             />
-            <button type="submit" className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer">
-              <Plus className="w-3.5 h-3.5" /> Add
+            <button type="submit" className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-1 cursor-pointer">
+              <Plus className="w-4 h-4" /> Add
             </button>
           </form>
         </div>

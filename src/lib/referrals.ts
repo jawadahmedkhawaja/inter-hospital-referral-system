@@ -10,9 +10,11 @@ const FULL_VIEW_SQL = `
     p.national_id_or_mrn AS patient_mrn,
     h_ref.hospital_name AS referring_hospital_name,
     h_ref.hospital_location AS referring_hospital_location,
+    h_ref.hospital_image AS referring_hospital_image,
     h_ref.incharge AS referring_incharge,
     h_rec.hospital_name AS receiving_hospital_name,
     h_rec.hospital_location AS receiving_hospital_location,
+    h_rec.hospital_image AS receiving_hospital_image,
     h_rec.incharge AS receiving_incharge,
     d.dept_name AS destination_department_name
   FROM Referral r
@@ -56,7 +58,7 @@ export function getHospitalsWithDepartments(options: { activeOnly?: boolean; inc
 
   const hospitals = db
     .prepare(`
-      SELECT hospital_id, hospital_name, hospital_location, incharge, incharge_email, role, is_active
+      SELECT hospital_id, hospital_name, hospital_location, hospital_image, incharge, incharge_email, role, is_active
       FROM Hospital
       ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
       ORDER BY CASE WHEN role = 'NETWORK_ADMIN' THEN 1 ELSE 0 END, hospital_id
