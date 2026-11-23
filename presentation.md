@@ -1,427 +1,707 @@
 # CareTransfer — Inter-Hospital Patient Referral and Admission System
-## Comprehensive Presentation Deck Specification (LLM-to-PPTX Ready)
-
-> **Instructions for LLM / PPTX Generator**:
-> Generate a professional, modern clinical & software engineering PowerPoint presentation (`.pptx`) from the slide deck below.
-> - **Design Theme**: Clean Healthcare Teal (`#0D9488`), Deep Slate (`#0F172A`), Soft White (`#F8FAFC`), Urgent Amber (`#D97706`), Emergency Rose (`#E11D48`).
-> - **Structure**: Each `---` section represents one slide. Use the **Slide Title**, **Subtitle**, **Slide Content / Visuals / Tables**, and include the **Speaker Notes** in the PowerPoint notes pane.
+## Official Project Presentation Deck (20 Slides)
 
 ---
 
 ## Slide 1: Title Slide
-**Title**: CareTransfer — Inter-Hospital Patient Referral and Admission System  
-**Subtitle**: Secure Electronic Clinical Handover, Designated Admission Governance & Real-Time Network Auditing  
+**Project Title**: CareTransfer — Inter-Hospital Patient Referral and Admission System  
+**Subtitle**: A Closed-Loop Digital Platform for Coordinated Healthcare Network Transfers  
 
-**Content**:
-- **Domain**: Healthcare Information Systems / Clinical Handover & Admission Governance
-- **Architecture**: Full-Stack Next.js 15 (App Router, React 19, TypeScript, Tailwind CSS v4) + SQLite (`node:sqlite`)
-- **Compliance**: SRS v1.1 (`H-FR-01`–`H-FR-15`, `H-NFR-01`–`H-NFR-08`)
-- **Live Repository**: `https://github.com/jawadahmedkhawaja/inter-hospital-referral-system.git`
+- **Project Overview**:
+  - A secure web application designed to digitize and coordinate patient referrals between hospitals.
+  - Replaces manual paper slips and uncoordinated phone calls with real-time digital clinical handovers.
+- **Academic Information**:
+  - **Team Members**: [Student Name(s) / Presenter Name(s)]
+  - **Project Supervisor**: [Supervisor Name & Academic Title]
+  - **Department**: Department of Computer Science & Software Engineering
+  - **University / Institution**: [University / Institution Name]
+  - **Academic Session / Year**: 2026
 
-**Visual**:
-- Heartbeat / Clinical Shield Brand Icon (`hearth.svg` in `#0D9488`)
-- Architecture badges: Next.js 15 | React 19 | TypeScript | Tailwind CSS v4 | SQLite WAL
+### Speaker Notes
+"Good morning, respected supervisor, faculty members, and fellow students. Welcome to our project presentation. 
 
-**Speaker Notes**:
-Welcome to the presentation of CareTransfer, an Inter-Hospital Patient Referral and Admission System. CareTransfer replaces fragmented, informal patient transfers between hospitals with a secure, auditable electronic referral platform that guarantees clinical handover completeness and enforces designated hospital admission obligations.
+Today, we are presenting CareTransfer, an Inter-Hospital Patient Referral and Admission System. 
 
----
+In healthcare, when a patient becomes critically ill at a local clinic or district hospital, they frequently need to be transferred to a larger facility with specialized doctors and equipment. Today, that transfer process often relies on messy handwritten notes and chaotic phone calls. CareTransfer is a modern web system built to solve this problem, ensuring that every patient transfer is communicated clearly, approved in advance, and tracked in real time. 
 
-## Slide 2: Problem Statement & Clinical Motivation
-**Title**: Why Traditional Inter-Hospital Referrals Fail  
-**Subtitle**: Addressing Clinical Handover Gaps and Informal Patient Redirection  
-
-**Content**:
-- **Incomplete Pre-Referral Documentation**:
-  - Patients arrive at receiving hospitals without clear records of prior vital signs, investigations, medications administered, or procedures performed.
-- **Unannounced Patient Arrivals**:
-  - Receiving emergency and specialty departments are not notified ahead of time to prepare beds, equipment, or specialist teams.
-- **Informal Redirection ("Patient Dumping")**:
-  - Referred patients are often turned away or informally redirected from one hospital to another without accountability or documented clinical justification.
-- **Lack of Privacy & Auditability**:
-  - Paper notes or unsecured messaging expose sensitive patient data to unauthorized parties and leave no immutable audit trail.
-
-**Visual**:
-- Two-column comparison diagram: *"Legacy Informal Transfers (Fragmented, Unannounced, Unaudited)"* vs. *"CareTransfer Workflow (Structured, Notified, Policy-Enforced, Audited)"*.
-
-**Speaker Notes**:
-In many hospital networks, inter-hospital referrals rely on paper slips or phone calls. Receiving clinicians lack vital treatment history, departments aren't prepared before the ambulance arrives, and patients risk being informally redirected between hospitals. CareTransfer directly solves these operational and clinical safety hazards.
+Allow us to walk you through how the system was designed, built, and tested."
 
 ---
 
-## Slide 3: Solution Overview — What is CareTransfer?
-**Title**: CareTransfer: End-to-End Electronic Referral & Admission Platform  
-**Subtitle**: Structured Handover, Real-Time Alerts, Printable Admission Sheets & Strict Privacy  
+## Slide 2: Introduction
+**Title**: Introduction to CareTransfer  
+**Subtitle**: Bridging the Communication Gap Between Hospitals  
 
-**Content**:
-1. **Structured Clinical Referral Capture**:
-   - Captures patient demographics, MRN/National ID, clinical urgency (`EMERGENCY`, `URGENT`, `ROUTINE`), presenting condition, reason for referral, vitals, investigations, medications, procedures, and handover notes.
-2. **Designated Receiving Hospital & Department Routing**:
-   - Requires every referral to specify one active receiving hospital and destination specialty department, assigning a unique collision-checked ID (`REF-YYYYMMDD-XXXXXX`).
-3. **Automated Notification & Failure Recovery**:
-   - Immediately alerts the receiving hospital upon submission; preserves the saved referral even if alert delivery fails and provides one-click manual retry.
-4. **Printable Admission Preparation Sheet**:
-   - Dedicated `@media print` clinical layout that prints **only** the referral record and bottom generation attribution without browser headers, footers, or UI chrome.
-5. **Strict Multi-Hospital Data Isolation & Append-Only Auditing**:
-   - Each hospital sees only its own referrals, departments, and logs; Network Administrators oversee all hospitals, referrals, and immutable system audit records.
+- **What Is CareTransfer?**:
+  - An intuitive, secure web platform connecting primary clinics, district hospitals, and specialized tertiary centers in a shared healthcare network.
+  - Gives medical teams a single digital dashboard to send clinical summaries, review bed requests, and track transfer status.
+- **The Core Philosophy**:
+  - *"No patient sent into the dark"* — ensuring that receiving hospitals are fully prepared with beds, ventilators, and specialists before an ambulance ever arrives.
+- **Designed for Any Healthcare Network**:
+  - Adaptable to any group of hospitals across urban or rural districts.
+  - Demonstrated in our testing using representative primary, secondary, and tertiary hospital nodes.
+- **Key Capabilities at a Glance**:
+  - Guided digital clinical handover form.
+  - Continuous blinking visual alerts for incoming urgent cases.
+  - One-click Accept / Reject decisions with mandatory clinical explanations.
+  - Distraction-free, zero-margin printable admission sheets for bedside clipboards.
 
-**Speaker Notes**:
-CareTransfer provides a complete clinical workflow from the moment a referring Hospital In-Charge initiates a transfer to the moment the receiving hospital prepares for admission, prints the clinical handover sheet, or records a formal escalation exception.
+### Speaker Notes
+"To introduce CareTransfer, let's look at the basic challenge. Healthcare systems are divided into different levels of care. Smaller hospitals handle initial stabilization, while larger specialized centers handle complex surgeries and intensive care. 
 
----
+When a patient needs to move between these hospitals, speed and clear information are essential. But right now, hospitals often operate in silos. The doctor sending the patient has no easy way to confirm if a bed is ready, and the receiving hospital might have no advance warning that a critical patient is on the way. 
 
-## Slide 4: Stakeholders, User Roles & Access Model
-**Title**: Role-Based Access Control & Strict Data Isolation  
-**Subtitle**: Separate `Admin` and `Hospital` Entities with Scoped Visibility  
-
-**Content**:
-
-| Role | Database Table | Data & Log Visibility | Core Responsibilities |
-| :--- | :--- | :--- | :--- |
-| **Referring Hospital In-Charge** (`HOSPITAL_INCHARGE`) | `Hospital` (`HOSP-001`..`003`) | **Own Hospital Only** (Outgoing & Incoming referrals, own departments, own audit logs) | Creates patient referrals, documents pre-referral treatment, selects receiving hospital & department, retries failed notifications. |
-| **Receiving Hospital In-Charge** (`HOSPITAL_INCHARGE`) | `Hospital` (`HOSP-001`..`003`) | **Own Hospital Only** (Incoming & Outgoing referrals, own departments, own audit logs) | Receives real-time notifications, reviews clinical & treatment summaries, prints admission preparation sheets, records escalation exceptions. |
-| **Network & Audit Administrator** (`NETWORK_ADMIN`) | `Admin` (`ADM-001`) | **Full Network Visibility** (All hospitals, all departments, all referrals with full details, all audit logs) | Registers/edits hospitals & In-Charges, activates/deactivates hospitals, manages departments across the network, inspects full referrals & immutable audit trails. |
-
-**Speaker Notes**:
-A core architectural requirement is strict tenant isolation between hospitals combined with centralized governance. Hospital In-Charges are stored in the `Hospital` table and can never access another hospital's referrals or audit logs. Network Administrators are stored in a dedicated `Admin` table (`ADM-001`) and have full oversight across the entire hospital network.
+CareTransfer bridges this gap. It acts as a shared digital bridge between hospitals, turning a stressful, disorganized transfer into a smooth, coordinated handover. It was built using modern web technology so that any authorized hospital staff member can use it easily from a computer or tablet."
 
 ---
 
-## Slide 5: Mandatory Admission Policy & Clinical Governance
-**Title**: Enforcing the Network Admission Policy  
-**Subtitle**: Preventing Informal Redirection While Supporting Safe Clinical Escalation  
+## Slide 3: Problem Statement
+**Title**: Problem Statement  
+**Subtitle**: Why Manual Hospital Referrals Break Down  
 
-**Content**:
-- **Single Designated Receiving Hospital**:
-  - Every referral must target exactly one active receiving hospital (self-referrals and inactive hospitals are blocked at both UI and API layers).
-- **Mandatory Receiving Notification**:
-  - Receiving personnel are immediately notified and granted full access to the patient's referral and pre-referral treatment summary.
-- **Obligation to Admit**:
-  - The patient must be admitted at the designated hospital rather than informally redirected elsewhere.
-- **Controlled Clinical Escalation Exception (`H-FR-12`)**:
-  - If immediate stabilization or a documented inability to provide specialized care occurs, the **Receiving Hospital In-Charge** must record a formal **Escalation Exception Justification** (`escalation_exception_reason`, `escalation_recorded_by`, `escalation_recorded_at`), which is permanently written to the immutable `AuditLog`.
+- **1. Missing & Incomplete Medical History**:
+  - Patients frequently arrive with handwritten paper slips that are difficult to read, damaged during transport, or missing vital signs, lab results, and medications already administered.
+- **2. Surprise Emergency Room Arrivals**:
+  - Receiving hospitals receive zero advance notice. Emergency teams lose precious golden minutes searching for an open bed, preparing a ventilator, or paging an on-call surgeon.
+- **3. No Feedback Loop for the Referring Doctor**:
+  - Once an ambulance leaves, the referring physician has no idea whether the receiving hospital accepted the patient, redirected them, or faced bed shortages.
+- **4. Informal Rejections ("Patient Bouncing")**:
+  - Without a documented decision system, patients arrive at crowded emergency departments and get turned away without formal accountability or recorded clinical justification.
+- **5. Privacy Risks & Lack of Audit Trails**:
+  - Loose paper slips and informal mobile messaging expose sensitive health records and leave no permanent legal record of who authorized or declined the transfer.
 
-**Visual**:
-- Flowchart: `Referral Submitted` -> `Receiving Hospital Notified` -> `Standard Admission Preparation & Print Sheet` OR `Documented Clinical Escalation Exception (Logged to Audit Trail)`.
+### Speaker Notes
+"Here is the problem we are tackling. Imagine being a doctor treating a severe accident victim or a heart attack patient at a community clinic. You stabilize the patient, write a quick paper referral slip, put them into an ambulance, and send them on their way. 
 
-**Speaker Notes**:
-Rather than allowing informal redirection, CareTransfer enforces the network's admission policy directly in software. Every referral binds a designated receiving hospital. If a clinical exception arises, only the receiving hospital's In-Charge can log a formal, timestamped escalation justification that is immediately auditable by the Network Admin.
+Now look at what happens next. The paper slip can get crumpled or stained. The receiving doctor might not be able to read what dosage of medicine was given. Even worse, the receiving emergency room has no idea the ambulance is coming. When the ambulance pulls up to the bay, there might be no open intensive care bed available. 
+
+And back at the sending clinic, the doctor is left wondering if the patient made it safely. If a hospital rejects a patient, there is often no record of why. This lack of communication puts patient lives in jeopardy and creates frustration for medical staff."
 
 ---
 
-## Slide 6: Software Requirements Specification — Functional Requirements
-**Title**: Functional Requirements (SRS v1.1: `H-FR-01` to `H-FR-15`)  
-**Subtitle**: Complete Traceability from Specification to Implementation  
+## Slide 4: Proposed Solution
+**Title**: Proposed Solution  
+**Subtitle**: A Closed-Loop Electronic Referral & Admission System  
 
-**Content**:
+- **Structured Digital Handover Form**:
+  - Replaces paper slips with a guided, multi-step online form capturing vitals, clinical findings, investigations, and medications given.
+- **Unmissable Continuous Blinking Alerts**:
+  - Incoming emergency and urgent referrals pulse brightly at the top of the receiving hospital's screen until a medical officer acts on them.
+- **Formalized Accept / Reject Workflow**:
+  - Receiving physicians can approve the admission or reject it with a required clinical explanation (e.g., 'All ICU ventilators occupied').
+- **Real-Time Closed-Loop Outgoing Feedback**:
+  - The referring hospital's screen updates immediately with color-coded status banners showing the decision, notes, and timestamp.
+- **One-Click Clean Bedside Printout**:
+  - Dedicated print stylesheet (`@media print`) instantly generates a clean, black-and-white clinical summary ready for the patient's clipboard.
+- **Tamper-Proof Audit Logging**:
+  - Every login, referral submission, decision, and department change is permanently recorded in an immutable audit ledger.
 
-| ID | Functional Requirement | Implementation in CareTransfer |
+### Speaker Notes
+"CareTransfer directly solves every single one of those problems through a closed-loop digital platform. 
+
+Instead of handwriting a slip, the sending doctor enters the patient's vitals, administered medicines, and referral reason into a clean web form. 
+
+The moment they click submit, the receiving hospital's dashboard lights up with a continuous blinking alert. Staff cannot miss it. The receiving doctor reviews the clinical summary and clicks either 'Accept' or 'Reject'. If they reject, the system forces them to enter a medical reason. 
+
+Immediately, the sending hospital gets that answer on their own screen in their Outgoing tab. And if the patient is accepted, the receiving hospital clicks one button to print out a clean, crisp medical sheet ready for the patient's bed before the ambulance arrives. It is simple, fast, and completely accountable."
+
+---
+
+## Slide 5: Objectives
+**Title**: Objectives of the Project  
+**Subtitle**: Clear Goals and Measurable Outcomes  
+
+- **Primary Goal**:
+  - Design, develop, and deploy an automated, secure, and user-friendly web system for inter-hospital patient transfers.
+- **Specific Objectives**:
+  - **1. Eliminate Surprise Arrivals**: Provide receiving hospitals with instant advance notification and patient clinical details before the ambulance arrives.
+  - **2. Ensure Clinical Completeness**: Enforce structured data entry for vitals, medications, and clinical findings so critical medical facts are never lost.
+  - **3. Guarantee Alert Visibility**: Implement a continuous blinking alert mechanism on pending referrals so urgent cases are never overlooked.
+  - **4. Establish Accountability**: Require documented clinical reasons for all referral rejections and maintain an immutable audit trail.
+  - **5. Streamline Bedside Handover**: Provide a dedicated zero-clutter print layout that produces clean physical records for ward clipboards.
+  - **6. Maintain Strict Data Isolation**: Ensure each hospital accesses only its own patient records while enabling central administrative oversight.
+
+### Speaker Notes
+"When we set out to build CareTransfer, we defined clear, practical objectives. 
+
+Our main goal was to replace chaotic manual handovers with a secure digital system. Specifically, we wanted to ensure that receiving emergency rooms get advance warning, that vital signs and medications are completely documented, and that urgent alerts cannot be missed. 
+
+We also wanted institutional accountability—meaning no hospital can simply turn a patient away without documenting why. And on the technical side, we aimed to guarantee patient privacy so that hospital records remain isolated, while keeping the system lightweight and responsive."
+
+---
+
+## Slide 6: Scope of Project
+**Title**: Scope of the Project  
+**Subtitle**: Functional Boundaries and Intended Stakeholders  
+
+- **In-Scope Capabilities**:
+  - Multi-tier hospital network referral workflow (Primary $\leftrightarrow$ Secondary $\leftrightarrow$ Tertiary).
+  - Triage-based urgency levels: **Emergency**, **Urgent**, and **Routine**.
+  - Dynamic hospital and department routing with built-in validation rules.
+  - Dual-action hospital workspace: Real-time statistics alongside Incoming and Outgoing referral tabs.
+  - Automated continuous visual blinking alert on pending incoming cases.
+  - One-click print engine formatted for clinical bedside use (`@media print`).
+  - Hospital self-service department management and centralized network administration.
+- **Target User Groups**:
+  - **Emergency Room Doctors & Triage Officers**: Submit and evaluate urgent transfers.
+  - **Hospital In-Charges & Medical Superintendents**: Manage hospital departments and oversee ward bed flow.
+  - **Regional Health Network Administrators**: Govern participating facilities and inspect audit logs.
+- **Out of Scope (By Design)**:
+  - Internal hospital billing and health insurance claims processing.
+  - Outpatient pharmacy inventory management.
+  - Long-term permanent Electronic Health Record (EHR) archiving.
+
+### Speaker Notes
+"To keep our project focused and clinically effective, we defined clear boundaries for what is in scope and what is out of scope. 
+
+In scope, CareTransfer handles the entire journey of a patient referral. This includes creating the referral, choosing the right hospital and department, triggering real-time alerts, accepting or rejecting with notes, printing bedside summaries, and logging every action. 
+
+Our target users are on-duty doctors, triage nurses, hospital superintendents, and health authority administrators. 
+
+We intentionally kept billing, insurance claims, and internal pharmacy inventory out of scope. CareTransfer is built specifically as a rapid clinical handover and admission tool, keeping it fast, focused, and clutter-free."
+
+---
+
+## Slide 7: Existing System
+**Title**: Existing System & Limitations  
+**Subtitle**: How Referrals Are Handled Today and Why They Fall Short  
+
+| Transfer Method | Current Workflow | Major Limitations |
 | :--- | :--- | :--- |
-| **H-FR-01** | Authenticate authorized users before granting access | `POST /api/auth/login`, `scrypt` password verification, `HMAC-SHA256` HTTP-only cookies |
-| **H-FR-02** | Maintain hospital profiles and associated departments | `Hospital` & `Department` tables, Admin & Hospital self-service department management |
-| **H-FR-03** | Allow authorized referring personnel to create referrals | `/referrals/new` form & `POST /api/referrals` (restricted to `HOSPITAL_INCHARGE`) |
-| **H-FR-04** | Capture patient identity, condition, reason, urgency & vitals | Structured patient & clinical presentation fields stored in `Patient` and `Referral` |
-| **H-FR-05** | Record pre-referral investigations, medications, procedures & notes | Dedicated treatment summary fields required prior to referral acceptance |
-| **H-FR-06** | Require designated receiving hospital and destination department | Cascading hospital -> department selector; blocks self-referral & mismatched departments |
-| **H-FR-07** | Validate required fields before accepting submission | Shared `validateReferralInput()` on both client and server |
-| **H-FR-08** | Assign unique reference number for identification | Collision-checked `REF-YYYYMMDD-XXXXXX` generator |
-| **H-FR-09** | Make referral available to receiving hospital personnel | Incoming referral queue & full detail sheet at `/referrals/[id]` |
-| **H-FR-10** | Notify designated receiving hospital on submission | `dispatchReferralNotification()` & live unread badge in `Navbar` |
-| **H-FR-11** | Prevent unauthorized hospitals from accessing referral info | SQL & API scope checks (`referring_hospital_id` / `receiving_hospital_id` / `NETWORK_ADMIN`) |
-| **H-FR-12** | Enforce obligation to admit & record escalation exceptions | `PATCH /api/referrals/[id]` (`RECORD_ESCALATION`) restricted to receiving hospital |
-| **H-FR-13** | Provide referral & treatment summary for admission preparation | Comprehensive clinical view + one-click `@media print` admission sheet |
-| **H-FR-14** | Maintain audit record of creation, access & admin changes | Append-only `AuditLog` table protected by SQLite `BEFORE UPDATE/DELETE` triggers |
-| **H-FR-15** | Allow administrator to manage accounts and permissions | `/admin` console & `/api/admin` for hospital registration, editing, and status toggling |
+| **Paper Referral Slips** | Doctor handwrites a paper slip and hands it to the ambulance crew. | Illegible handwriting; slips get lost or damaged; receiving ER gets zero advance warning. |
+| **Direct Phone Calls** | Doctor or nurse attempts to call the receiving hospital's front desk. | Lines are often busy; staff are occupied with patients; verbal instructions can be misunderstood; no written record. |
+| **Informal Messaging Apps** | Doctors use personal chat apps (e.g., WhatsApp) to share patient notes. | Violates patient privacy regulations; photos can be blurry; no formal hospital-level accountability or audit trail. |
+| **Traditional Hospital EHRs** | Large electronic health records inside major hospitals. | Built for internal billing and records within a single facility; cannot securely communicate across independent hospital networks. |
 
-**Speaker Notes**:
-All 15 functional requirements from SRS v1.1 are fully implemented and verified across the database, API routes, and user interface.
+- **Summary of Current Limitations**:
+  - High coordination delay · High risk of medical errors · Zero closed-loop confirmation · No legal auditability.
+
+### Speaker Notes
+"To understand why CareTransfer represents a major improvement, let's examine how hospitals currently handle transfers. 
+
+Right now, hospitals rely on four main methods: paper slips, phone calls, informal messaging apps, or internal software. Paper slips are easily lost and provide no advance warning. Phone calls often go unanswered because emergency doctors are busy caring for patients, and verbal information can be misheard. 
+
+Some doctors resort to sending messages on personal chat apps, but that creates serious privacy risks and lacks any formal hospital oversight. Finally, existing hospital software is almost always locked inside a single building—Hospital A's system cannot talk to Hospital B's system. 
+
+The result is wasted time, unannounced arrivals, and medical errors."
 
 ---
 
-## Slide 7: Non-Functional Requirements (SRS v1.1)
-**Title**: Non-Functional Requirements (`H-NFR-01` to `H-NFR-08`)  
-**Subtitle**: Security, Confidentiality, Integrity, Reliability & Usability  
+## Slide 8: Proposed System
+**Title**: Proposed System Architecture & Key Features  
+**Subtitle**: Modern, Connected, and Accountable Clinical Handover  
 
-**Content**:
-- **H-NFR-01 — Security**:
-  - Role-based authentication (`HOSPITAL_INCHARGE` vs. `NETWORK_ADMIN`), `scrypt` salted password hashes, `HMAC-SHA256` signed HTTP-only cookies.
-- **H-NFR-02 — Confidentiality**:
-  - Strict API-level isolation ensures hospitals can only read their own referrals, departments, and audit logs.
-- **H-NFR-03 — Integrity**:
-  - Referrals are immutable in core clinical content once submitted; `AuditLog` has SQLite triggers blocking any `UPDATE` or `DELETE`.
-- **H-NFR-04 & H-NFR-07 — Reliability & Availability**:
-  - Transactional referral persistence (`BEGIN` / `COMMIT` / `ROLLBACK`). Notification failures (`[SIMULATE_NOTIFY_FAIL]`) never roll back a saved referral and report HTTP `201` with `notificationDelivered: false` + manual retry button.
-- **H-NFR-05 — Usability**:
-  - Clean clinical UI with Light/Dark theme support, skeleton loaders across all views, search/filter bars, and zero clutter.
-- **H-NFR-06 — Auditability**:
-  - Every login, logout, referral submission, referral view, notification failure/retry, escalation exception, and admin action is logged with actor identity and timestamp.
-- **H-NFR-08 — Maintainability**:
-  - Configurable hospitals, In-Charges, and numbered department lists with instant add/remove support.
-
-**Speaker Notes**:
-Beyond functional features, CareTransfer satisfies all 8 non-functional requirements—guaranteeing cryptographic session security, database transactional integrity, graceful notification failure handling, and full auditability.
-
----
-
-## Slide 8: System Architecture & Technology Stack
-**Title**: Modern Full-Stack Architecture  
-**Subtitle**: Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4 & Built-In SQLite  
-
-**Content**:
-- **Frontend Layer (Client Components)**:
-  - **Next.js 15 App Router & React 19**: Responsive views (`/login`, `/`, `/referrals/new`, `/referrals/[id]`, `/admin`).
-  - **Tailwind CSS v4**: Custom Light & Dark theme support (`ThemeToggle`), shimmer skeleton loaders, and isolated `@media print` stylesheet.
-  - **Interactive Charts (`ReferralCharts.tsx`)**: Real-time visual breakdown of urgency distribution, department load, and notification delivery rate.
-- **API & Business Logic Layer (Server Route Handlers)**:
-  - `/api/auth/*`: Login, Logout, and Session discovery.
-  - `/api/referrals` & `/api/referrals/[id]`: Scoped queries, transactional creation, view auditing, notification retry, and escalation recording.
-  - `/api/notifications`: Polling and read-state updates for receiving hospitals.
-  - `/api/admin`: Hospital CRUD, activation toggle, and department management.
-- **Persistence Layer (`node:sqlite` `DatabaseSync`)**:
-  - Zero-dependency native Node 22+ SQLite engine in WAL mode with foreign keys and immutability triggers.
-  - **Cloud/Vercel Ready**: Automatically uses `./data/hospital_referral.db` locally and seamlessly falls back to `os.tmpdir()` (`/tmp/hospital_referral.db`) with automatic seeding on serverless read-only filesystems.
-
-**Speaker Notes**:
-CareTransfer is built on Next.js 15 and React 19 with TypeScript and Tailwind CSS v4. For zero-friction local execution and cloud deployment on Vercel, it uses Node.js's built-in `node:sqlite` engine with automatic serverless `/tmp` fallback and deterministic seeding.
-
----
-
-## Slide 9: End-to-End Referral Sequence Diagram
-**Title**: UML Sequence Diagram — Patient Referral & Notification Flow  
-**Subtitle**: Interaction Between Referring In-Charge, System API, Database & Receiving Hospital  
-
-**Content**:
 ```mermaid
 sequenceDiagram
     autonumber
-    actor RefHosp as Referring Hospital In-Charge
-    participant UI as CareTransfer Web UI
-    participant API as Next.js API (/api/referrals)
-    participant DB as SQLite Database (WAL)
-    actor RecHosp as Receiving Hospital In-Charge
+    actor SendingDoc as Referring Hospital (Sending Facility)
+    participant System as CareTransfer Web Platform
+    actor ReceivingDoc as Receiving Hospital (Specialized Center)
 
-    RefHosp->>UI: Fill Patient, Clinical, Treatment & Destination Form
-    UI->>UI: Client Validation (validateReferralInput)
-    UI->>API: POST /api/referrals
-    API->>API: Verify Session Cookie & Server Validation
-    API->>DB: BEGIN TRANSACTION (Insert Patient + Insert Referral + Write AuditLog)
-    DB-->>API: COMMIT (REF-YYYYMMDD-XXXXXX saved)
-    API->>DB: dispatchReferralNotification() -> Insert Notification + AuditLog
-    alt Notification Delivered
-        API-->>UI: 201 Created (notificationDelivered: true)
-        RecHosp->>UI: Sees Unread Notification Badge & Opens /referrals/[id]
-        RecHosp->>UI: Clicks Print Referral Sheet (Generates Clean Clinical Printout)
-    else Notification Delivery Failed
-        API-->>UI: 201 Created (notificationDelivered: false + warning)
-        RefHosp->>UI: Clicks "Retry Notification" (PATCH /api/referrals/[id])
+    SendingDoc->>System: 1. Submit Structured Referral & Clinical Details
+    System->>System: 2. Validate Data & Set Status = PENDING
+    System->>System: 3. Trigger Persistent Blinking Alert
+    System-->>ReceivingDoc: 4. Incoming Tab Blinks Brightly ("1 New")
+
+    alt Receiving Hospital Accepts
+        ReceivingDoc->>System: 5a. Click "Accept Referral" & Enter Bed Notes
+        System->>System: 6a. Update Status to ACCEPTED & Stop Blinking Alert
+        System-->>SendingDoc: 7a. Outgoing Tab Displays Green "Accepted" Banner
+        ReceivingDoc->>System: 8a. Print Bedside Admission Preparation Sheet
+    else Receiving Hospital Rejects
+        ReceivingDoc->>System: 5b. Click "Reject" & Enter Mandatory Clinical Reason
+        System->>System: 6b. Update Status to REJECTED & Stop Blinking Alert
+        System-->>SendingDoc: 7b. Outgoing Tab Displays Red "Rejected" Banner + Reason
+        SendingDoc->>System: 8b. Re-route Patient to Alternate Facility
     end
 ```
 
-**Speaker Notes**:
-This sequence diagram illustrates the transactional boundary during referral submission. First, the patient, referral, and creation audit log are committed atomically. Second, the notification service dispatches the alert to the receiving hospital. Even if notification delivery fails, the referral record is safely persisted and can be retried with a single click.
+- **Key Innovations**:
+  - Automated continuous visual alert blinking until reviewed.
+  - Closed-loop feedback: Sending hospital gets immediate written confirmation.
+  - Mandatory documentation on every rejection to eliminate unrecorded patient turnaways.
+
+### Speaker Notes
+"This diagram shows the proposed system in action. 
+
+When a doctor submits a referral, CareTransfer validates the information, marks it as PENDING, and triggers a persistent blinking alert on the receiving hospital's screen. 
+
+The receiving doctor reviews the case and has two clear options. If they accept, the status changes to ACCEPTED, the blinking alert stops, the sending hospital gets an instant green confirmation, and the receiving team prints the bedside sheet. 
+
+If the receiving hospital cannot accept the patient—for example, if all ICU ventilators are in use—they click Reject and must provide an explanation. The sending doctor sees this immediately in their Outgoing tab, allowing them to redirect the ambulance to another facility without losing critical time."
 
 ---
 
-## Slide 10: Domain Model & UML Class Diagram
-**Title**: UML Class Diagram & Entity Relationships  
-**Subtitle**: 7 Core Entities Modeling Governance, Clinical Handover & Auditing  
+## Slide 9: Methodology
+**Title**: Development Methodology  
+**Subtitle**: Iterative Agile Lifecycle & Phase Progression  
 
-**Content**:
-- **`Admin` (`1` -> `0..*` `Hospital`, `AuditLog`)**:
-  - Dedicated table for Network & Audit Administrators (`admin_id`, `admin_name`, `admin_email`, `password_hash`, `is_active`).
-- **`Hospital` (`1` -> `1..*` `Department`, `0..*` `Referral`)**:
-  - Represents each hospital in the network and its In-Charge credentials (`hospital_id`, `hospital_name`, `hospital_location`, `incharge`, `incharge_email`, `is_active`).
-- **`Department` (`dept_id`, `dept_name`, `hospital_id`)**:
-  - Specialty units belonging to a specific hospital (e.g., Cardiology, Trauma & Emergency, Burn Unit).
-- **`Patient` (`patient_id`, `patient_name`, `age`, `gender`, `contact_number`, `national_id_or_mrn`)**:
-  - Demographics and MRN/CNIC of the referred patient.
-- **`Referral` (`referral_id`, `urgency`, `presenting_condition`, `referral_reason`, `clinical_details`, `investigations_done`, `medications_given`, `procedures_performed`, `clinical_notes`, `escalation_*`)**:
-  - Core clinical handover record linking `Patient`, `referring_hospital_id`, `receiving_hospital_id`, and `destination_department_id`.
-- **`Notification` (`notification_id`, `referral_id`, `receiving_hospital_id`, `delivery_status`, `is_read`)**:
-  - Real-time alert state (`DELIVERED` or `FAILED`).
-- **`AuditLog` (`audit_id`, `action`, `actor_hospital_id`, `actor_incharge`, `target_id`, `details`, `created_at`)**:
-  - Immutable system-wide security and clinical activity log.
+- **Agile / Iterative Development Model**:
+  - Chosen to allow rapid feedback loops, progressive feature testing, and continuous refinement of clinical workflows.
+- **Five Key Development Phases**:
+  - **Phase 1 — Clinical Requirement Analysis**:
+    - Mapped the real-world handover process: required vitals, priority levels, and decision bottlenecks.
+  - **Phase 2 — System & Database Architecture**:
+    - Designed the 7-table normalized schema, foreign key constraints, and immutable audit triggers.
+  - **Phase 3 — Core Application & Referral Engine**:
+    - Implemented Next.js 15 route handlers, session authentication, and dynamic department filtering.
+  - **Phase 4 — UI/UX & Alert Engineering**:
+    - Built the side-by-side dashboard layout, continuous CSS blinking alerts, and zero-margin `@media print` engine.
+  - **Phase 5 — Testing, Security & Hardening**:
+    - Conducted end-to-end integration tests, hospital data isolation audits, and production build verification.
 
-**Speaker Notes**:
-The domain model cleanly separates administrative accounts (`Admin`) from clinical facilities (`Hospital`), links every `Department` to its owning `Hospital`, and connects each `Referral` to its `Patient`, referring and receiving hospitals, `Notification` record, and `AuditLog` trail.
+### Speaker Notes
+"We developed CareTransfer using an Agile, iterative methodology. Healthcare workflows are nuanced, so developing in sprints allowed us to build a piece, test it, and refine it. 
 
----
+We started in Phase 1 by studying how doctors actually talk to each other during transfers to identify what clinical information was mandatory. In Phase 2, we designed the normalized relational database and security model. 
 
-## Slide 11: Database Schema & Immutability Triggers
-**Title**: Relational Schema & Cryptographic / Database Integrity  
-**Subtitle**: SQLite Foreign Keys, Indexes & Append-Only Audit Triggers  
+In Phase 3, we built the core web application and referral routing logic. In Phase 4, we focused heavily on user experience—creating the side-by-side dashboard, the continuous blinking alerts, and the print layout. 
 
-**Content**:
-- **7 Normalized Tables**:
-  1. `Admin` (`admin_id` PK, `admin_email` UNIQUE)
-  2. `Hospital` (`hospital_id` PK, `incharge_email` UNIQUE)
-  3. `Department` (`dept_id` PK, `hospital_id` FK -> `Hospital`, UNIQUE `(hospital_id, dept_name)`)
-  4. `Patient` (`patient_id` PK)
-  5. `Referral` (`referral_id` PK, `CHECK (referring_hospital_id <> receiving_hospital_id)`)
-  6. `Notification` (`notification_id` PK, `referral_id` FK -> `Referral`)
-  7. `AuditLog` (`audit_id` PK)
-- **Database-Enforced Security Invariants**:
-  - **Self-Referral Prevention**: SQL `CHECK (referring_hospital_id <> receiving_hospital_id)` constraint prevents any hospital from referring a patient to itself.
-  - **Append-Only Audit Log Triggers**:
-    ```sql
-    CREATE TRIGGER trg_audit_no_update BEFORE UPDATE ON AuditLog
-    BEGIN SELECT RAISE(ABORT, 'AuditLog records are immutable and cannot be updated.'); END;
-
-    CREATE TRIGGER trg_audit_no_delete BEFORE DELETE ON AuditLog
-    BEGIN SELECT RAISE(ABORT, 'AuditLog records are immutable and cannot be deleted.'); END;
-    ```
-
-**Speaker Notes**:
-Security rules are enforced not only in application code, but directly inside the SQLite engine. A `CHECK` constraint prevents self-referrals at the database level, and `BEFORE UPDATE` and `BEFORE DELETE` triggers make it impossible to tamper with or erase audit logs.
+Finally, in Phase 5, we tested every feature, verified that hospital accounts cannot see each other's private data, and confirmed that the entire build passes without errors."
 
 ---
 
-## Slide 12: UI Walkthrough 1 — Authentication & Quick Demo Portal
-**Title**: Authentication Portal & Instant Role Switching  
-**Subtitle**: Secure Sign-In with One-Click Demo Accounts & Light/Dark Theme Toggle  
+## Slide 10: System Architecture
+**Title**: High-Level System Architecture  
+**Subtitle**: Three-Tier Web Application Structure  
 
-**Content**:
-- **Email & Password Authentication (`/login`)**:
-  - Authenticates against `Admin` first, then `Hospital`.
-  - Verifies active status (`is_active === 1`) and `scrypt` password hash with constant-time comparison (`crypto.timingSafeEqual`).
-- **One-Click Demo Account Cards (With Hospital Photo Logos)**:
-  - **3 Hospital In-Charge Accounts**:
-    - `HOSP-001`: **CMH MZD** — Muzaffarabad, AJK (`incharge@cmhmzd.org`)
-    - `HOSP-002`: **DHQ Athmuqam** — Athmuqam, District Neelum AJK (`incharge@dhqathmuqam.org`)
-    - `HOSP-003`: **DHQ Keil** — Keil, District Neelum AJK (`incharge@dhqkeil.org`)
-  - **1 Network & Audit Admin Account**:
-    - `ADM-001`: Network & Audit Administrator (`admin@referralnet.org`)
-- **Smooth Session & Branding**:
-  - Large, accessible login card (`max-w-xl`), generous inputs/buttons, and hospital-specific photo backgrounds & logos across every authenticated hospital page.
+```mermaid
+flowchart TD
+    subgraph Clients["Client Presentation Tier (Browser Devices)"]
+        Workstation["Hospital Desktop PC\n(Emergency Department / Triage)"]
+        Tablet["Hospital Mobile Tablet\n(Ward Rounds / Bedside)"]
+        AdminDevice["Administrative Workstation\n(Central Network Management)"]
+    end
 
-**Speaker Notes**:
-The sign-in page provides both standard credential login and instant one-click demo buttons for all three AJK hospitals and the Network Administrator, making live evaluation and grading effortless.
+    subgraph AppTier["Application & API Tier (Next.js 15 & Node.js)"]
+        Router["Next.js App Router & Server Actions"]
+        AuthSvc["Authentication & HMAC Session Manager"]
+        ReferralSvc["Referral Engine & Validation Logic"]
+        AlertEngine["Real-Time Blinking Alert Engine"]
+        AdminSvc["Department & Network Governance Service"]
+    end
 
----
+    subgraph DataTier["Persistence & Data Tier (Relational SQLite)"]
+        DB[(Normalized SQLite Database)]
+        Tables["7 Core Tables\n(Hospitals, Patients, Referrals, etc.)"]
+        Triggers["Database Triggers & Immutable Audit Logs"]
+        DB --- Tables
+        DB --- Triggers
+    end
 
-## Slide 13: UI Walkthrough 2 — Clinical Dashboard & Interactive Analytics
-**Title**: Scoped Clinical Dashboard & Real-Time Analytics  
-**Subtitle**: Instant Situational Awareness for Hospital In-Charges and Network Admins  
+    Clients -->|"HTTPS / Encrypted JSON"| Router
+    Router --> AuthSvc
+    Router --> ReferralSvc
+    Router --> AlertEngine
+    Router --> AdminSvc
+    AppTier -->|"Parameterized SQL Queries"| DB
+```
 
-**Content**:
-- **KPI Summary Cards**:
-  - Displays **Incoming Referrals (To Admit)**, **Emergency Priority Count**, **Outgoing Referrals**, and **Failed Notifications Requiring Retry** (or network-wide totals for Admin).
-- **3 Interactive Visual Charts (`ReferralCharts.tsx`)**:
-  1. **Referrals by Urgency**: Horizontal bar distribution of `EMERGENCY`, `URGENT`, and `ROUTINE` cases with percentages.
-  2. **Incoming by Destination Department**: Top 5 specialty departments receiving referrals with comparative load bars.
-  3. **Notification Delivery Rate**: SVG Donut chart showing `DELIVERED` vs. `FAILED` percentage and emergency share.
-- **Filterable Referral Register**:
-  - Switch between **Incoming (To Admit)** and **Outgoing (Referred Out)** tabs (or full **Network Referral Register** for Admin).
-  - Real-time search by Reference ID, Patient Name, Condition, Hospital, or Department, plus Urgency filter pills.
+- **Three Decoupled Tiers**: Client Presentation, Application Logic, and Secure Data Storage.
+- **Key Characteristics**: High responsiveness, low latency, and zero dependency on heavy external services.
 
-**Speaker Notes**:
-Every logged-in user immediately sees rich visual analytics tailored to their scope. Hospital In-Charges see charts computed strictly from their own incoming and outgoing referrals, while the Network Administrator sees aggregated analytics and can open any referral across the entire network.
+### Speaker Notes
+"This diagram illustrates the high-level architecture of CareTransfer. We implemented a classic, robust three-tier architecture. 
 
----
+At the top is the Client Presentation Tier. Doctors and hospital administrators access the platform through standard web browsers on hospital desktops, laptops, or mobile tablets. 
 
-## Slide 14: UI Walkthrough 3 — Structured Referral Creation & Validation
-**Title**: Structured Patient Referral Submission (`/referrals/new`)  
-**Subtitle**: Capturing Complete Demographics, Clinical Presentation & Pre-Referral Treatment  
+In the middle is the Application Tier, powered by Next.js and Node.js. It acts as the brain of the system. It handles user authentication, validates incoming patient data, manages the real-time alert engine, and routes referrals to the proper hospital departments. 
 
-**Content**:
-- **Section 1 — Patient Identifying Information**:
-  - Full Name (required), Age `0–130` (required), Gender (required), Contact Number, National ID / MRN.
-- **Section 2 — Designated Receiving Hospital & Department**:
-  - Dynamic dropdown of active partner hospitals (automatically excludes the referring hospital).
-  - Cascading dropdown of departments belonging specifically to the selected receiving hospital.
-  - Clinical Urgency selector (`ROUTINE`, `URGENT`, `EMERGENCY`).
-- **Section 3 — Clinical Presentation & Pre-Referral Treatment Summary**:
-  - Presenting Condition, Reason for Referral, and Vital Signs & Examination Findings (all required).
-  - Investigations Performed, Medications Administered, Procedures Performed, and Clinical Handover Notes (requires at least one treatment summary entry).
-- **Built-In Notification Failure Simulation**:
-  - Checkbox to append `[SIMULATE_NOTIFY_FAIL]` to test `H-NFR-04` and `H-NFR-07` resilience and retry workflows during live demos.
-
-**Speaker Notes**:
-The referral creation workflow guides the clinician through four clear sections and validates every required field on both the client and server before generating a unique `REF-YYYYMMDD-XXXXXX` identifier.
+At the bottom is the Persistence Tier, powered by a relational SQLite database. It securely stores all patient records, hospital accounts, and department lists, backed by immutable audit triggers. This architecture ensures high speed and dependable uptime without requiring costly cloud infrastructure."
 
 ---
 
-## Slide 15: UI Walkthrough 4 — Referral Sheet, Print Layout & Escalation
-**Title**: Clinical Handover Sheet & Dedicated Print Formatting (`/referrals/[id]`)  
-**Subtitle**: Clean Admission Preparation Printout & Formal Escalation Recording  
+## Slide 11: Technology Stack
+**Title**: Technology Stack & Tooling  
+**Subtitle**: Modern, Reliable, and Lightweight Technologies  
 
-**Content**:
-- **Comprehensive Clinical View**:
-  - Displays referral reference ID, urgency badge, submission timestamp, Designated Receiving Hospital & Department banner, Patient Demographics card, Referring vs. Receiving Hospital cards, Clinical Presentation, and 4-panel Pre-Referral Treatment grid.
-- **Dedicated Print Styling (`@media print`)**:
-  - Clicking **Print Referral Sheet** hides the navbar, buttons, and screen chrome.
-  - Uses `@page { size: auto; margin: 0mm; }` with zero `<header>` or `<footer>` browser artifacts so **only** `.print-container` is printed in crisp black-on-white clinical format.
-  - **Bottom Print Generation Attribution**: Prints a clean block at the bottom of the referral sheet showing:
-    - **Generated By**: User Name & Role
-    - **Hospital**: User's Hospital / Administration Name
-    - **Date & Time**: Exact timestamp captured when Print was clicked
-- **Action Controls**:
-  - **Retry Notification** button (if notification delivery failed).
-  - **Record Escalation Exception** modal for the Receiving Hospital In-Charge to document clinical exceptions.
+| Layer / Component | Technology Selected | Key Justification for Selection |
+| :--- | :--- | :--- |
+| **Frontend Framework** | **Next.js 15 (React 19)** | High performance, server-side rendering for fast page loads, and modern UI components. |
+| **Styling & Design** | **Tailwind CSS** | Responsive utility styling, custom glassmorphism, and continuous CSS keyframe animations. |
+| **Programming Language** | **TypeScript** | Strict compile-time type safety preventing runtime crashes and data mismatches. |
+| **Backend & Routing** | **Next.js Route Handlers** | Unified full-stack architecture with secure server-side execution and clean REST APIs. |
+| **Database** | **Relational SQLite** | Lightweight, zero-config, highly portable, with built-in fallback for serverless hosting. |
+| **Security & Auth** | **HMAC-SHA256 & scrypt** | Cryptographic password hashing and encrypted HTTP-only session cookies. |
+| **Print Engine** | **CSS `@media print`** | Native browser print engine customized for clean, ink-saving black-and-white printouts. |
 
-**Speaker Notes**:
-When a receiving hospital prepares for a patient's arrival, clicking "Print Referral Sheet" produces a clean, single-sheet clinical document containing only the referral details and a bottom attribution block showing who printed it, from which hospital, and at what exact date and time.
+### Speaker Notes
+"Here is the technology stack we chose for CareTransfer, along with the reasoning behind each choice. 
 
----
+On the frontend, we used Next.js 15 and React 19, combined with Tailwind CSS. This allows the application to load instantly, look professional, and adapt seamlessly whether viewed on a large hospital desktop or a nurse's tablet. 
 
-## Slide 16: UI Walkthrough 5 — Self-Service Hospital Profile vs. Network Admin Console
-**Title**: Hospital Self-Service & Network Administration (`/admin`)  
-**Subtitle**: Role-Appropriate Governance and Scoped Audit Trails  
+We used TypeScript across the entire project. TypeScript enforces strict data types, ensuring that fields like patient age, vitals, and hospital IDs are always verified before code executes. 
 
-**Content**:
-- **For Hospital In-Charges (`My Hospital & Departments`)**:
-  - Views **only their own hospital profile** and In-Charge details.
-  - Displays a numbered list of all departments currently in their hospital with a **Remove** button next to each department.
-  - Features a **"+ Add New Department"** button at the very end of the department list that expands an inline form to add a new specialty department.
-  - Views **only their own hospital's Audit Log** (`Audit Log` tab).
-- **For Network & Audit Administrators (`Network & Audit Administration`)**:
-  - Views and edits **all hospitals** (`HOSP-001`..`HOSP-003`), adds new hospitals with custom logos, toggles active/deactivated status, and manages departments for any hospital.
-  - Inspects the **All Network Referrals (Full Details)** tab with direct **Open** links to view and print any referral sheet.
-  - Audits the complete **System-Wide Immutable Audit Log** across all hospitals and administrative actions.
+For the backend and database, we leveraged Next.js server route handlers with SQLite. SQLite provides fast, reliable relational storage without the overhead of maintaining heavy database servers. 
 
-**Speaker Notes**:
-The `/admin` route adapts dynamically to the user's role. Hospital In-Charges manage their own hospital's department list with an intuitive "+ Add New Department" button at the end of their list and inspect their own hospital's logs. Network Admins oversee every hospital, every department, every referral, and every audit log entry across the network.
+For security, passwords are encrypted using scrypt, and user sessions are protected using cryptographic HMAC-SHA256 cookies. Finally, we engineered a dedicated CSS print engine so medical summaries print cleanly on paper."
 
 ---
 
-## Slide 17: Rich Seeded Dataset & Live Verification Scenarios
-**Title**: Pre-Seeded Multi-Hospital Dataset & Demo Scenarios  
-**Subtitle**: Ready-to-Run Database with 3 AJK Hospitals, 13 Departments & 18 Clinical Referrals  
+## Slide 12: Database Design
+**Title**: Database Design — Entity-Relationship Diagram (ERD)  
+**Subtitle**: Normalized 7-Table Relational Schema  
 
-**Content**:
-- **Comprehensive Seed Data (`src/lib/db.ts` & `npm run db:seed`)**:
-  - **1 Network Admin (`ADM-001`)** + **3 Active Hospitals (`HOSP-001`: CMH MZD, `HOSP-002`: DHQ Athmuqam, `HOSP-003`: DHQ Keil)** across 13 specialty departments.
-  - **18 Realistic Patients & 18 Referrals**:
-    - Balanced so **every hospital has 6 Incoming and 6 Outgoing referrals** across `EMERGENCY`, `URGENT`, and `ROUTINE` priorities.
-    - Includes **2 Failed Notifications** to demonstrate alert retry and **2 Recorded Escalation Exceptions** to demonstrate policy compliance.
-  - **Immutable Audit Log Entries** covering logins, submissions, views, alert failures, and escalations.
-- **5-Step Live Demo Checklist**:
-  1. Sign in as **CMH MZD (`HOSP-001`)** -> Inspect large-type dashboard charts & submit a new referral to **DHQ Athmuqam (`HOSP-002`)**.
-  2. Test failed notification retry workflow on pending alerts.
-  3. Sign in as **DHQ Athmuqam (`HOSP-002`)** -> Open unread notification -> Click **Print Admission Sheet**.
-  4. Open **My Hospital & Departments** -> Click **+ Add New Department** at the bottom of the department list.
-  5. Sign in as **Network Admin (`ADM-001`)** -> Inspect all hospitals (`CMH MZD`, `DHQ Athmuqam`, `DHQ Keil`), full network referrals, and the immutable system audit log.
+```mermaid
+erDiagram
+    ADMIN {
+        text admin_id PK
+        text admin_name
+        text admin_email UK
+        text password_hash
+        integer is_active
+        text created_at
+    }
 
-**Speaker Notes**:
-To make testing and demonstration immediate, the database seeds 18 realistic clinical referrals across CMH MZD, DHQ Athmuqam, and DHQ Keil—6 incoming and 6 outgoing for every hospital—along with failed notifications and escalation exceptions so every chart and table is richly populated out of the box.
+    HOSPITAL {
+        text hospital_id PK
+        text hospital_name
+        text hospital_location
+        text hospital_image
+        text incharge
+        text incharge_email UK
+        text password_hash
+        text role
+        integer is_active
+    }
+
+    DEPARTMENT {
+        text dept_id PK
+        text dept_name
+        text hospital_id FK
+    }
+
+    PATIENT {
+        text patient_id PK
+        text patient_name
+        integer age
+        text gender
+        text contact_number
+        text national_id_or_mrn
+    }
+
+    REFERRAL {
+        text referral_id PK
+        text patient_id FK
+        text referring_hospital_id FK
+        text receiving_hospital_id FK
+        text destination_department_id FK
+        text referral_date
+        text urgency
+        text presenting_condition
+        text referral_reason
+        text clinical_details
+        text investigations_done
+        text medications_given
+        text procedures_performed
+        text clinical_notes
+        text status
+        text response_note
+        text responded_by
+        text responded_at
+    }
+
+    NOTIFICATION {
+        text notification_id PK
+        text referral_id FK
+        text receiving_hospital_id FK
+        text message
+        integer is_read
+        text delivery_status
+        text created_at
+    }
+
+    AUDIT_LOG {
+        text audit_id PK
+        text action
+        text actor_hospital_id
+        text actor_incharge
+        text target_id
+        text details
+        text created_at
+    }
+
+    HOSPITAL ||--|{ DEPARTMENT : "maintains"
+    PATIENT ||--o{ REFERRAL : "subject of"
+    HOSPITAL ||--o{ REFERRAL : "sends"
+    HOSPITAL ||--o{ REFERRAL : "evaluates"
+    DEPARTMENT ||--o{ REFERRAL : "admits to"
+    REFERRAL ||--o{ NOTIFICATION : "generates"
+    HOSPITAL ||--o{ NOTIFICATION : "receives"
+    HOSPITAL ||--o{ AUDIT_LOG : "records"
+    ADMIN ||--o{ AUDIT_LOG : "monitors"
+```
+
+### Speaker Notes
+"This diagram represents the complete database design of CareTransfer. The schema consists of 7 normalized relational tables that directly reflect hospital operations. 
+
+The `HOSPITAL` table stores our medical centers, and each hospital has multiple `DEPARTMENT` entries. When a patient needs a transfer, a `PATIENT` record is linked to a new `REFERRAL`. 
+
+The `REFERRAL` table is the core entity. It links the patient, the referring hospital, the receiving hospital, and the destination department. It stores everything: vital signs, medications given, clinical notes, the current status (PENDING, ACCEPTED, or REJECTED), and the responder's notes. 
+
+The `NOTIFICATION` table powers our continuous visual alert badges, and the `AUDIT_LOG` table stores an unalterable history of every critical action taken across the network."
 
 ---
 
-## Slide 18: Conclusion & Summary
-**Title**: Conclusion — Safer, Accountable Inter-Hospital Patient Transfers  
-**Subtitle**: Full SRS v1.1 Compliance, Clinical Usability & Production-Ready Engineering  
+## Slide 13: System Modules
+**Title**: System Modules & Object-Oriented Design  
+**Subtitle**: Core Functional Modules and Domain Class Architecture  
 
-**Content**:
-- **Clinical Impact**:
-  - Eliminates unannounced patient arrivals and incomplete treatment handovers.
-  - Enforces designated receiving hospital accountability while providing a formal, audited path for clinical escalation exceptions.
-- **Technical Excellence**:
-  - **Strict Multi-Tenant Isolation**: Hospitals only ever see their own referrals, departments, and logs; Network Admin has complete visibility.
-  - **Cryptographic & Database Integrity**: `scrypt` password hashing, `HMAC-SHA256` cookies, transactional writes, and SQLite immutability triggers.
-  - **Polished User Experience**: Responsive Tailwind v4 UI, Light/Dark mode, skeleton loaders, interactive charts, and zero-clutter `@media print` admission sheets.
+```mermaid
+classDiagram
+    class Hospital {
+        +string hospital_id
+        +string hospital_name
+        +string hospital_location
+        +string incharge
+        +createReferral(patient, destination, urgency)
+        +respondToReferral(referralId, decision, reason)
+        +manageDepartments(deptName, action)
+    }
 
-**Visual**:
-- Summary badges: `15/15 Functional Requirements` | `8/8 Non-Functional Requirements` | `7 Normalized SQLite Tables` | `Zero External DB Dependencies`
+    class Department {
+        +string dept_id
+        +string dept_name
+        +string hospital_id
+        +listActiveWards()
+    }
 
-**Speaker Notes**:
-Thank you! CareTransfer delivers a complete, secure, and clinically practical solution for inter-hospital patient referral and admission governance. We are happy to take questions or walk through a live demonstration of the application.
+    class Patient {
+        +string patient_id
+        +string patient_name
+        +int age
+        +string gender
+        +string national_id_or_mrn
+    }
+
+    class Referral {
+        +string referral_id
+        +string urgency
+        +string presenting_condition
+        +string status
+        +string response_note
+        +accept(incharge, note)
+        +reject(incharge, reason)
+        +printAdmissionSheet()
+    }
+
+    class AuditLog {
+        +string audit_id
+        +string action
+        +string actor_incharge
+        +string created_at
+        +recordAction()
+    }
+
+    Hospital "1" *-- "1..*" Department : contains
+    Hospital "1" --> "0..*" Referral : sends/receives
+    Patient "1" --> "1..*" Referral : undergoes
+    Department "1" --> "0..*" Referral : destination
+    Hospital "1" --> "0..*" AuditLog : logs
+```
+
+- **Core Functional Modules**:
+  - **1. Auth & Access Module**: Scoped session validation and role separation.
+  - **2. Clinical Referral Module**: Structured data collection and validation.
+  - **3. Alert & Triage Module**: Continuous pulsing badges on pending cases.
+  - **4. Decision & Tracking Module**: Closed-loop Accept/Reject tracking.
+  - **5. Print Engine Module**: Clean black-and-white bedside sheet generation.
+  - **6. Administration Module**: Self-service department and facility management.
+
+### Speaker Notes
+"CareTransfer is organized into distinct, modular components, as shown in this class diagram. 
+
+The system includes six key functional modules: 
+First, the Authentication Module handles secure logins and isolates hospital data. Second, the Clinical Referral Module handles form validation and patient data collection. Third, the Alert Module drives our live, continuous blinking notifications. 
+
+Fourth, the Decision Module manages the accept/reject workflow and feeds real-time updates back to the sending hospital. Fifth, the Print Module formats clean bedside admission sheets. And sixth, the Administration Module gives hospital in-charges the ability to add or retire specialty departments on the fly. 
+
+This modular design keeps our software clean, easy to test, and ready for future expansion."
+
+---
+
+## Slide 14: Implementation
+**Title**: Application Implementation & User Interface  
+**Subtitle**: Walkthrough of the Key Screens and Features  
+
+- **1. Branded Hospital Login Portal (`/login`)**:
+  - Clean interface with hospital photography backdrop, facility logo, and quick sign-in capabilities.
+- **2. Side-by-Side Hospital Dashboard (`/`)**:
+  - **Left Container (Statistics)**: Real-time counters (Total, Pending, Accepted, High Priority) and 3 live charts (Urgency Breakdown, Department Distribution, Approval Rate Donut).
+  - **Right Container (Action Center)**: Incoming and Outgoing referral tabs separated from stats for focused clinical action.
+- **3. Structured Referral Creation (`/referrals/new`)**:
+  - 4-step guided form capturing demographics, vitals, pre-referral medicines, and destination ward with automatic self-referral prevention.
+- **4. Incoming Tab with Continuous Blinking Alert**:
+  - Pending cases float to the top with an unmissable animated pulsing red-amber badge: `● NEW · PENDING ACCEPTANCE`.
+- **5. Outgoing Tab with Closed-Loop Feedback**:
+  - Color-coded response banners (Green for Accepted with bed notes; Red for Rejected with mandatory clinical reason).
+- **6. Bedside Admission Preparation Sheet (`/referrals/[id]`)**:
+  - One-click printout stripping out navbars, buttons, and backgrounds for an ink-saving paper chart.
+
+### Speaker Notes
+"Now let's examine the actual user interface we implemented. 
+
+When hospital staff log in, they are greeted by their hospital's branded portal. Once inside, they see our side-by-side dashboard. 
+
+On the left side is the Statistics section, showing live patient counters and graphical charts so doctors can instantly gauge hospital workload. On the right side, completely separated to prevent clutter, is the Action Center. 
+
+The Incoming tab is placed first. Whenever a new referral arrives, it appears right at the top and blinks continuously with an animated red-amber alert. Staff can review the vitals and click Accept or Reject right on the card. 
+
+The Outgoing tab allows the sending hospital to track every patient they sent out, complete with color-coded confirmation banners. And finally, when a patient is accepted, staff click 'Print Admission Sheet' to produce a clean physical record for the ward."
+
+---
+
+## Slide 15: Testing
+**Title**: Testing Strategy & Verification Results  
+**Subtitle**: Comprehensive Quality Assurance Across Multiple Layers  
+
+- **1. Unit & Input Validation Testing**:
+  - Verified edge cases: Patient age validation (`0–130`), required vital signs, and non-empty medical handover notes.
+  - Verified that users cannot submit referrals without selecting an active department.
+- **2. Workflow & Integration Testing**:
+  - Validated complete end-to-end cycle: Form Submission $\to$ Status PENDING $\to$ Continuous Alert Blinks $\to$ Decision Recorded $\to$ Outgoing Tab Updated $\to$ Print Engine Activated.
+  - Tested mandatory rejection notes: verified system blocks empty rejection submissions.
+- **3. Security & Data Isolation Testing**:
+  - Verified hospital data isolation: Hospital A cannot read, edit, or access Hospital B's referrals or logs via direct URL tampering.
+- **4. Cross-Device & Print Testing**:
+  - Verified UI responsiveness on desktop monitors (1080p/4K), laptops, and tablets.
+  - Verified `@media print` layout: confirmed zero header/footer clutter and clean margins on physical paper.
+- **5. Production Build Verification**:
+  - TypeScript compiler and Next.js production build (`npm run build`) passing with **0 errors**.
+
+### Speaker Notes
+"To ensure that CareTransfer is dependable in high-stress medical environments, we conducted comprehensive testing across five key dimensions. 
+
+First, we tested unit validation—ensuring that bad inputs, like invalid ages or missing vital signs, are caught immediately. Second, we tested the complete integration flow from the initial referral submission to the final printout, confirming that rejections cannot be submitted without an explanation. 
+
+Third, we performed strict security testing to verify hospital isolation. We confirmed that a doctor logged into one hospital cannot access another hospital's private records by guessing URLs. 
+
+Fourth, we tested the print stylesheet across multiple browsers to ensure clean paper output. And fifth, we ran full production builds, confirming that our TypeScript codebase compiles with zero errors."
+
+---
+
+## Slide 16: Results & Discussion
+**Title**: Results & Project Outcomes  
+**Subtitle**: Demonstrable Improvements in Transfer Coordination  
+
+- **Measurable Improvements Delivered by CareTransfer**:
+  - **100% Digital Clinical Handover**: Replaced illegible handwriting with standardized vitals, lab reports, and medication histories.
+  - **Zero Surprise Arrivals**: Receiving facilities receive full patient details and urgency ratings before the ambulance departs.
+  - **Zero Overlooked Emergency Cases**: Continuous visual blinking alerts ensure that urgent pending transfers are noticed immediately.
+  - **Documented Decision Accountability**: 100% of transfer rejections include recorded medical explanations, eliminating unmonitored patient bouncing.
+  - **Instant Bedside Preparation**: Ward and ICU nurses have printed physical handover sheets ready at the bedside prior to patient arrival.
+  - **Complete Audit Trail**: Immutable logging allows health authorities to audit all transfer activity across the network.
+- **Discussion**:
+  - The results prove that lightweight web technologies can solve deep clinical coordination problems without requiring complex or expensive infrastructure.
+
+### Speaker Notes
+"The results of our implementation demonstrate clear, practical improvements in how hospitals coordinate patient transfers. 
+
+With CareTransfer, clinical handovers are 100% digital and structured. The receiving emergency team has complete visibility of the patient's condition and medications before the ambulance arrives at the gate. 
+
+Our continuous blinking alerts eliminate the risk of critical transfers sitting unnoticed in an inbox. Rejections are now fully documented, providing institutional accountability. And the one-click print feature bridges the gap between digital systems and the physical reality of emergency ward clipboards. 
+
+Overall, the project proves that well-designed software can directly enhance patient safety, save critical golden minutes, and streamline healthcare collaboration."
+
+---
+
+## Slide 17: Challenges Encountered & Solutions
+**Title**: Technical Challenges & Applied Solutions  
+**Subtitle**: Overcoming Engineering and Workflow Hurdles  
+
+| Challenge Encountered | Technical Root Cause | Applied Engineering Solution |
+| :--- | :--- | :--- |
+| **1. Urgent Referrals Going Unnoticed** | Static table rows blend into busy dashboards. | Implemented custom CSS `@keyframes` continuous blinking alert (`.referral-pending-blink`) that pulses until acted upon. |
+| **2. Cluttered Browser Printouts** | Browsers automatically print headers, footers, URLs, and colored buttons. | Engineered dedicated `@media print` stylesheet with `@page { margin: 0mm }`, stripping away all navigation and background clutter. |
+| **3. Strict Multi-Tenant Isolation** | Risk of cross-hospital data leakage in a shared network database. | Enforced server-side session checks and scoped SQL queries (`WHERE referring_id = ? OR receiving_id = ?`). |
+| **4. Serverless SQLite Portability** | Native C++ SQLite bindings can fail on serverless hosting environments. | Built a pure TypeScript in-memory fallback database engine (`fallback-db.ts`) ensuring zero-crash portability. |
+| **5. Department Self-Service Conflicts** | Deleting a department that has active referrals breaks historical records. | Implemented foreign key deletion guards: the system blocks department removal if active referrals are linked to it. |
+
+### Speaker Notes
+"During the design and development of CareTransfer, we encountered several interesting technical challenges. 
+
+Our first challenge was ensuring that urgent referrals would not be missed in a busy emergency room. We solved this by developing a continuous CSS keyframe animation that pulses brightly until a doctor takes action. 
+
+Our second challenge was printing. Standard web browsers print messy website URLs and navigation buttons. We solved this by creating a dedicated print stylesheet that strips away all web menus and sets page margins to zero, resulting in a clean medical document. 
+
+We also tackled data privacy by strictly scoping database queries to the logged-in hospital, and built a pure TypeScript database fallback so the application runs smoothly in any hosting environment. Finally, we added protection guards to prevent hospital staff from accidentally deleting departments that have existing patient records."
+
+---
+
+## Slide 18: Future Enhancements
+**Title**: Future Enhancements  
+**Subtitle**: Roadmap for Expanding Platform Capabilities  
+
+- **1. Live Ambulance GPS Tracking**:
+  - Integrate real-time GPS telemetry to display live ambulance location and dynamic Estimated Time of Arrival (ETA) on the dashboard map.
+- **2. Automated SMS & WhatsApp Alerts**:
+  - Send instant push notifications and SMS alerts to on-call specialists' mobile phones when an emergency referral is submitted.
+- **3. Electronic Health Record (EHR) Interoperability**:
+  - Implement standardized **HL7 / FHIR** data exchange protocols to automatically sync referral sheets into existing hospital EHR systems.
+- **4. Telemedicine & Video Consultation**:
+  - Add secure, encrypted video conferencing allowing the referring doctor and the receiving specialist to discuss critical patients during transit.
+- **5. AI-Assisted Triage Prioritization**:
+  - Utilize clinical triage algorithms to automatically highlight deteriorating vital sign trends (e.g., NEWS2 scoring).
+
+### Speaker Notes
+"Looking ahead, there are several exciting enhancements planned for CareTransfer. 
+
+First, we plan to add live GPS ambulance tracking, allowing receiving emergency teams to watch the ambulance approach on a live map with an accurate arrival countdown. 
+
+Second, we want to integrate automated SMS and WhatsApp alerts so that on-call surgeons and cardiologists receive an immediate notification on their phones the second an emergency case arrives. 
+
+Third, we aim to implement international healthcare data standards like HL7 and FHIR, allowing CareTransfer to sync automatically with large existing hospital databases. And finally, adding video consultation would let doctors at both hospitals consult together while the patient is en route."
+
+---
+
+## Slide 19: Conclusion
+**Title**: Conclusion  
+**Subtitle**: Summary of Contributions and Impact  
+
+- **Project Summary**:
+  - CareTransfer replaces chaotic paper notes and unannounced arrivals with an organized, closed-loop digital platform for hospital transfers.
+  - Successfully connects multi-tier hospitals, ensuring that patients receive timely, coordinated care.
+- **Key Contributions**:
+  - **Clinical Safety**: Complete medical handover of vitals, investigations, and pre-referral medications.
+  - **Zero Delays**: Continuous blinking alerts guarantee immediate visibility of incoming urgent cases.
+  - **Accountability**: Formalized Accept/Reject decisions with recorded reasons eliminate informal rejections.
+  - **Practical Usability**: Intuitive side-by-side dashboard, hospital self-service, and one-click bedside printouts.
+  - **Security & Governance**: Scoped hospital privacy backed by immutable audit trails.
+- **Final Thought**:
+  - By transforming hospital transfers from an informal scramble into a coordinated digital workflow, CareTransfer helps healthcare systems save precious minutes and protect patient lives.
+
+### Speaker Notes
+"In conclusion, CareTransfer successfully modernizes inter-hospital patient referrals. 
+
+It replaces paper slips, missed phone calls, and chaotic emergency room arrivals with a reliable digital platform. It guarantees that critical patient information travels ahead of the ambulance, that incoming emergency cases are noticed immediately, and that every transfer decision is formally documented. 
+
+By combining clinical completeness, unmissable alerts, closed-loop feedback, and simple bedside printing, CareTransfer bridges the gap between independent hospitals. 
+
+Most importantly, it ensures that no patient is ever sent into the dark, helping healthcare providers save critical golden minutes when they matter most."
+
+---
+
+## Slide 20: Q&A
+**Title**: Questions & Answers  
+**Subtitle**: Thank You for Your Time and Attention  
+
+- **Project Summary Recap**:
+  - **System**: CareTransfer (Inter-Hospital Patient Referral and Admission System)
+  - **Stack**: Next.js 15 · React 19 · TypeScript · Tailwind CSS · SQLite
+  - **Status**: Fully Implemented, Tested, and Verified
+- **Open Floor for Discussion**:
+  - We welcome your questions, feedback, and suggestions regarding:
+    - Clinical workflow design and triage logic.
+    - Software architecture, security, and data isolation.
+    - Database normalization and audit trail mechanisms.
+    - Future integration and scalability roadmap.
+- **Contact & Repository Information**:
+  - Project Repository: `CareTransfer / Inter-Hospital Referral System`
+  - Presented by: [Presenter / Team Name(s)]
+
+### Speaker Notes
+"That concludes our presentation on CareTransfer. 
+
+We would like to express our sincere gratitude to our project supervisor, the examination committee, and the faculty for their valuable guidance and support throughout this project. 
+
+We are now open to any questions, comments, or suggestions you may have. Thank you very much!"
