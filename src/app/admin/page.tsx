@@ -35,6 +35,36 @@ async function postAdmin(payload: Record<string, unknown>): Promise<{ ok: boolea
 const input =
   "w-full px-3.5 py-2.5 text-sm sm:text-base rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-teal-600";
 
+type HospitalFormField = "hospital_name" | "hospital_location" | "hospital_image" | "incharge" | "incharge_email" | "password" | "departments";
+
+function validateHospitalField(field: HospitalFormField, value: string, required = true): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return required ? "This field is required." : undefined;
+  if (field === "hospital_name" && trimmed.length < 2) return "Enter at least 2 characters.";
+  if (field === "hospital_location" && trimmed.length < 2) return "Enter at least 2 characters.";
+  if (field === "incharge" && trimmed.length < 2) return "Enter at least 2 characters.";
+  if (field === "incharge_email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    return "Enter a valid email address.";
+  }
+  if (field === "password" && value.length < 8) return "Password must be at least 8 characters.";
+  if (field === "hospital_image") {
+    if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return undefined;
+    try {
+      const url = new URL(trimmed);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return "Enter a valid http or https URL.";
+    } catch {
+      return "Enter a valid http or https URL.";
+    }
+  }
+  if (field === "departments") {
+    const names = trimmed.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
+    if (names.length === 0) return "Add at least one department.";
+    if (names.some((name) => name.length < 2 || name.length > 120)) return "Each department must be 2-120 characters.";
+    if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) return "Remove duplicate department names.";
+  }
+  return undefined;
+}
+
 export default function AdminPage() {
   const { user } = useSession(true);
   const [data, setData] = useState<AdminData | null>(null);
@@ -211,10 +241,14 @@ function HospitalDepartmentsView({
   const [formOpen, setFormOpen] = useState(false);
   const [deptName, setDeptName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deptError, setDeptError] = useState<string | null>(null);
 
   const submitDept = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!deptName.trim()) return;
+    if (deptName.trim().length < 2 || deptName.trim().length > 120) {
+      setDeptError("Department name must be 2-120 characters.");
+      return;
+    }
     setSaving(true);
     const ok = await run(
       { action: "ADD_DEPARTMENT", hospital_id: hospital.hospital_id, dept_name: deptName.trim() },
@@ -224,6 +258,7 @@ function HospitalDepartmentsView({
     if (ok) {
       setDeptName("");
       setFormOpen(false);
+      setDeptError(null);
     }
   };
 
@@ -294,7 +329,7 @@ function HospitalDepartmentsView({
               <Plus className="w-4 h-4" /> Add New Department
             </button>
           ) : (
-            <form onSubmit={submitDept} className="space-y-3 max-w-md">
+            <form onSubmit={submitDept} noValidate className="space-y-3 max-w-md">
               <div className="flex items-center justify-between">
                 <label htmlFor="new-dept-name" className="block text-sm font-bold text-slate-900 dark:text-white">
                   New Department Name <span className="text-rose-600">*</span>
@@ -314,11 +349,29 @@ function HospitalDepartmentsView({
               <input
                 id="new-dept-name"
                 value={deptName}
-                onChange={(e) => setDeptName(e.target.value)}
+                maxLength={120}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setDeptName(value);
+                  if (deptError) {
+                    setDeptError(
+                      value.trim().length < 2
+                        ? "Enter at least 2 characters."
+                        : value.trim().length > 120
+                          ? "Department name must be 120 characters or fewer."
+                          : null
+                    );
+                  }
+                }}
+                onBlur={() => {
+                  if (deptName.trim().length < 2) setDeptError("Enter at least 2 characters.");
+                }}
+                aria-invalid={!!deptError}
+                aria-describedby={deptError ? "new-dept-error" : undefined}
                 placeholder="e.g. Pulmonology & Respiratory Care"
-                required
-                className={input}
+                className={`${input} ${deptError ? "border-rose-400 focus:border-rose-500" : ""}`}
               />
+              {deptError && <p id="new-dept-error" className="text-xs font-medium text-rose-600">{deptError}</p>}
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
@@ -349,6 +402,8 @@ function HospitalDepartmentsView({
 function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown>) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [touched, setTouched] = useState<Partial<Record<HospitalFormField, boolean>>>({});
+  const [errors, setErrors] = useState<Partial<Record<HospitalFormField, string>>>({});
   const [form, setForm] = useState({
     hospital_name: "",
     hospital_location: "",
@@ -373,6 +428,19 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const nextErrors = Object.fromEntries(
+      (Object.keys(form) as HospitalFormField[])
+        .map((key) => [key, validateHospitalField(key, form[key], key !== "hospital_image")])
+        .filter(([, error]) => !!error)
+    ) as Partial<Record<HospitalFormField, string>>;
+    setErrors(nextErrors);
+    setTouched(Object.fromEntries((Object.keys(form) as HospitalFormField[]).map((key) => [key, true])));
+    const firstInvalid = Object.keys(nextErrors)[0] as HospitalFormField | undefined;
+    if (firstInvalid) {
+      document.getElementById(`new-${firstInvalid}`)?.focus();
+      return;
+    }
+
     setSaving(true);
     const ok = await onCreate({
       ...form,
@@ -382,10 +450,20 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
     if (ok) {
       setOpen(false);
       setForm({ hospital_name: "", hospital_location: "", hospital_image: "", incharge: "", incharge_email: "", password: "", departments: "" });
+      setTouched({});
+      setErrors({});
     }
   };
 
-  const field = (key: keyof typeof form, label: string, type = "text", required = true) => (
+  const updateField = (key: HospitalFormField, value: string) => {
+    const next = { ...form, [key]: value };
+    setForm(next);
+    if (touched[key]) setErrors((current) => ({ ...current, [key]: validateHospitalField(key, value, key !== "hospital_image") }));
+  };
+
+  const field = (key: Exclude<HospitalFormField, "departments">, label: string, type = "text", required = true) => {
+    const err = errors[key];
+    return (
     <div>
       <label htmlFor={`new-${key}`} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
         {label} {required && <span className="text-rose-600">*</span>}
@@ -393,16 +471,24 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
       <input
         id={`new-${key}`}
         type={type}
-        required={required}
+        maxLength={key === "hospital_image" ? 500 : 250}
         value={form[key]}
-        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        className={input}
+        onChange={(e) => updateField(key, e.target.value)}
+        onBlur={() => {
+          setTouched((current) => ({ ...current, [key]: true }));
+          setErrors((current) => ({ ...current, [key]: validateHospitalField(key, form[key], key !== "hospital_image") }));
+        }}
+        aria-invalid={!!err}
+        aria-describedby={err ? `new-${key}-error` : undefined}
+        className={`${input} ${err ? "border-rose-400 focus:border-rose-500" : ""}`}
       />
+      {err && <p id={`new-${key}-error`} className="mt-1 text-xs font-medium text-rose-600">{err}</p>}
     </div>
-  );
+    );
+  };
 
   return (
-    <form onSubmit={submit} className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-teal-500/40 p-6 space-y-4 shadow-xs">
+    <form onSubmit={submit} noValidate className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-teal-500/40 p-6 space-y-4 shadow-xs">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-bold text-slate-900 dark:text-white">New Hospital &amp; In-Charge Account</h2>
         <button type="button" onClick={() => setOpen(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer" aria-label="Close">
@@ -415,7 +501,7 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
         {field("incharge", "In-Charge full name")}
         {field("incharge_email", "In-Charge email", "email")}
         {field("password", "Initial password (min 8 characters)", "password")}
-        {field("hospital_image", "Logo / Photo URL (optional)", "text", false)}
+        {field("hospital_image", "Logo / Photo URL (optional)", "url", false)}
         <div className="md:col-span-2">
           <label htmlFor="new-departments" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Departments <span className="text-rose-600">*</span>
@@ -424,10 +510,17 @@ function CreateHospitalForm({ onCreate }: { onCreate: (p: Record<string, unknown
             id="new-departments"
             rows={3}
             value={form.departments}
-            onChange={(e) => setForm({ ...form, departments: e.target.value })}
+            onChange={(e) => updateField("departments", e.target.value)}
+            onBlur={() => {
+              setTouched((current) => ({ ...current, departments: true }));
+              setErrors((current) => ({ ...current, departments: validateHospitalField("departments", form.departments) }));
+            }}
+            aria-invalid={!!errors.departments}
+            aria-describedby={errors.departments ? "new-departments-error" : undefined}
             placeholder="One per line, or comma-separated"
-            className={input}
+            className={`${input} ${errors.departments ? "border-rose-400 focus:border-rose-500" : ""}`}
           />
+          {errors.departments && <p id="new-departments-error" className="mt-1 text-xs font-medium text-rose-600">{errors.departments}</p>}
         </div>
       </div>
       <button
@@ -455,6 +548,9 @@ function EditableHospital({
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [newDept, setNewDept] = useState("");
+  const [departmentError, setDepartmentError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<HospitalFormField, string>>>({});
+  const [touched, setTouched] = useState<Partial<Record<HospitalFormField, boolean>>>({});
   const [form, setForm] = useState({
     hospital_name: hospital.hospital_name,
     hospital_location: hospital.hospital_location,
@@ -478,6 +574,30 @@ function EditableHospital({
   }, [hospital]);
 
   const save = async () => {
+    const editableFields: Exclude<HospitalFormField, "departments">[] = [
+      "hospital_name",
+      "hospital_location",
+      "incharge",
+      "incharge_email",
+      "hospital_image",
+      "password",
+    ];
+    const nextErrors = Object.fromEntries(
+      editableFields
+        .map((key) => [key, validateHospitalField(key, form[key], key !== "hospital_image" && key !== "password")])
+        .filter(([, error]) => !!error)
+    ) as Partial<Record<HospitalFormField, string>>;
+    setFieldErrors(nextErrors);
+    setTouched((current) => ({
+      ...current,
+      ...Object.fromEntries(editableFields.map((key) => [key, true])),
+    }));
+    const firstInvalid = Object.keys(nextErrors)[0] as HospitalFormField | undefined;
+    if (firstInvalid) {
+      document.getElementById(`${hospital.hospital_id}-${firstInvalid}`)?.focus();
+      return;
+    }
+
     setSaving(true);
     const ok = await run({ action: "UPDATE_HOSPITAL", hospital_id: hospital.hospital_id, ...form }, `${form.hospital_name} updated.`);
     setSaving(false);
@@ -531,17 +651,41 @@ function EditableHospital({
               ["incharge_email", "In-Charge email"],
               ["hospital_image", "Logo / Photo URL"],
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label]) => {
+            const err = fieldErrors[key];
+            return (
             <div key={key}>
               <label htmlFor={`${hospital.hospital_id}-${key}`} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</label>
               <input
                 id={`${hospital.hospital_id}-${key}`}
+                type={key === "incharge_email" ? "email" : key === "hospital_image" ? "url" : "text"}
+                maxLength={key === "hospital_image" ? 500 : 250}
                 value={form[key]}
-                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                className={input}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, [key]: value });
+                  if (touched[key]) {
+                    setFieldErrors((current) => ({
+                      ...current,
+                      [key]: validateHospitalField(key, value, key !== "hospital_image"),
+                    }));
+                  }
+                }}
+                onBlur={() => {
+                  setTouched((current) => ({ ...current, [key]: true }));
+                  setFieldErrors((current) => ({
+                    ...current,
+                    [key]: validateHospitalField(key, form[key], key !== "hospital_image"),
+                  }));
+                }}
+                aria-invalid={!!err}
+                aria-describedby={err ? `${hospital.hospital_id}-${key}-error` : undefined}
+                className={`${input} ${err ? "border-rose-400 focus:border-rose-500" : ""}`}
               />
+              {err && <p id={`${hospital.hospital_id}-${key}-error`} className="mt-1 text-xs font-medium text-rose-600">{err}</p>}
             </div>
-          ))}
+            );
+          })}
           <div>
             <label htmlFor={`${hospital.hospital_id}-password`} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Reset password (leave blank to keep current)
@@ -551,9 +695,22 @@ function EditableHospital({
               type="password"
               autoComplete="new-password"
               value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className={input}
+              onChange={(e) => {
+                const value = e.target.value;
+                setForm({ ...form, password: value });
+                if (touched.password) {
+                  setFieldErrors((current) => ({ ...current, password: validateHospitalField("password", value, false) }));
+                }
+              }}
+              onBlur={() => {
+                setTouched((current) => ({ ...current, password: true }));
+                setFieldErrors((current) => ({ ...current, password: validateHospitalField("password", form.password, false) }));
+              }}
+              aria-invalid={!!fieldErrors.password}
+              aria-describedby={fieldErrors.password ? `${hospital.hospital_id}-password-error` : undefined}
+              className={`${input} ${fieldErrors.password ? "border-rose-400 focus:border-rose-500" : ""}`}
             />
+            {fieldErrors.password && <p id={`${hospital.hospital_id}-password-error`} className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.password}</p>}
           </div>
           {!isSelf && !isAdminAccount && (
             <label className="flex items-center gap-2 text-sm self-end pb-2">
@@ -607,19 +764,45 @@ function EditableHospital({
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!newDept.trim()) return;
+              if (newDept.trim().length < 2 || newDept.trim().length > 120) {
+                setDepartmentError("Department name must be 2-120 characters.");
+                return;
+              }
               const ok = await run({ action: "ADD_DEPARTMENT", hospital_id: hospital.hospital_id, dept_name: newDept }, `Added ${newDept.trim()}.`);
-              if (ok) setNewDept("");
+              if (ok) {
+                setNewDept("");
+                setDepartmentError(null);
+              }
             }}
-            className="flex gap-2 mt-3"
+            noValidate
+            className="flex flex-wrap gap-2 mt-3"
           >
             <input
               value={newDept}
-              onChange={(e) => setNewDept(e.target.value)}
+              maxLength={120}
+              onChange={(e) => {
+                const value = e.target.value;
+                setNewDept(value);
+                if (departmentError) {
+                  setDepartmentError(
+                    value.trim().length < 2
+                      ? "Enter at least 2 characters."
+                      : value.trim().length > 120
+                        ? "Department name must be 120 characters or fewer."
+                        : null
+                  );
+                }
+              }}
+              onBlur={() => {
+                if (newDept.trim().length < 2) setDepartmentError("Enter at least 2 characters.");
+              }}
+              aria-invalid={!!departmentError}
+              aria-describedby={departmentError ? `${hospital.hospital_id}-department-error` : undefined}
               placeholder="New department name"
               aria-label={`New department for ${hospital.hospital_name}`}
-              className="px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white w-72 outline-none focus:border-teal-600"
+              className={`px-3.5 py-2 text-sm rounded-xl border bg-white dark:bg-slate-950 text-slate-900 dark:text-white w-72 outline-none focus:border-teal-600 ${departmentError ? "border-rose-400" : "border-slate-300 dark:border-slate-700"}`}
             />
+            {departmentError && <p id={`${hospital.hospital_id}-department-error`} className="self-center text-xs font-medium text-rose-600">{departmentError}</p>}
             <button type="submit" className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-1 cursor-pointer">
               <Plus className="w-4 h-4" /> Add
             </button>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useSession } from "@/components/useSession";
 import { Alert, HospitalLogo, Skeleton } from "@/components/ui";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -14,6 +14,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+
+  const validateEmail = (value: string) => {
+    if (!value.trim()) return "Email address is required.";
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? undefined : "Enter a valid email address.";
+  };
+  const validatePassword = (value: string) =>
+    value ? undefined : "Password is required.";
 
   useEffect(() => {
     if (session?.authenticated) router.replace("/");
@@ -68,9 +78,17 @@ export default function LoginPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              const nextErrors = {
+                email: validateEmail(email),
+                password: validatePassword(password),
+              };
+              setTouched({ email: true, password: true });
+              setFieldErrors(nextErrors);
+              if (nextErrors.email || nextErrors.password) return;
               signIn(email, password);
             }}
             className="space-y-6"
+            noValidate
           >
             <div>
               <label htmlFor="email" className="block text-base font-semibold text-slate-700 dark:text-slate-200 mb-2">
@@ -82,13 +100,27 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   autoComplete="username"
-                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setEmail(value);
+                    if (touched.email) setFieldErrors((current) => ({ ...current, email: validateEmail(value) }));
+                  }}
+                  onBlur={() => {
+                    setTouched((current) => ({ ...current, email: true }));
+                    setFieldErrors((current) => ({ ...current, email: validateEmail(email) }));
+                  }}
+                  aria-invalid={!!fieldErrors.email}
+                  aria-describedby={fieldErrors.email ? "email-error" : undefined}
                   placeholder="incharge@hospital.org"
-                  className="w-full pl-12 pr-4 py-4 text-base rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                  className={`w-full pl-12 pr-4 py-4 text-base rounded-2xl border bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 outline-none transition ${
+                    fieldErrors.email
+                      ? "border-rose-400 focus:ring-rose-500/20"
+                      : "border-slate-300 dark:border-slate-700 focus:border-teal-600 focus:ring-teal-500/20"
+                  }`}
                 />
               </div>
+              {fieldErrors.email && <p id="email-error" className="mt-1 text-sm font-medium text-rose-600">{fieldErrors.email}</p>}
             </div>
 
             <div>
@@ -99,15 +131,38 @@ export default function LoginPage() {
                 <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setPassword(value);
+                    if (touched.password) setFieldErrors((current) => ({ ...current, password: validatePassword(value) }));
+                  }}
+                  onBlur={() => {
+                    setTouched((current) => ({ ...current, password: true }));
+                    setFieldErrors((current) => ({ ...current, password: validatePassword(password) }));
+                  }}
+                  aria-invalid={!!fieldErrors.password}
+                  aria-describedby={fieldErrors.password ? "password-error" : undefined}
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-4 py-4 text-base rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                  className={`w-full pl-12 pr-14 py-4 text-base rounded-2xl border bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 outline-none transition ${
+                    fieldErrors.password
+                      ? "border-rose-400 focus:ring-rose-500/20"
+                      : "border-slate-300 dark:border-slate-700 focus:border-teal-600 focus:ring-teal-500/20"
+                  }`}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-teal-700 dark:hover:text-teal-300 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
               </div>
+              {fieldErrors.password && <p id="password-error" className="mt-1 text-sm font-medium text-rose-600">{fieldErrors.password}</p>}
             </div>
 
             <button
