@@ -41,10 +41,11 @@ export default function DashboardPage() {
   const [allReferrals, setAllReferrals] = useState<ReferralFullView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
-  const [tab, setTab] = useState<"INCOMING" | "OUTGOING">("INCOMING");
+  const [tab, setTab] = useState<"INCOMING" | "OUTGOING" | "ALL">("INCOMING");
   const [query, setQuery] = useState("");
   const [urgency, setUrgency] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [exceptionsOnly, setExceptionsOnly] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -74,6 +75,24 @@ export default function DashboardPage() {
     const t = setInterval(load, 15_000);
     return () => clearInterval(t);
   }, [user, load]);
+
+  const scrollToReferralList = () => {
+    requestAnimationFrame(() =>
+      document.getElementById("referral-list")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    );
+  };
+
+  const showHospitalReferrals = (
+    nextTab: "INCOMING" | "OUTGOING" | "ALL",
+    nextStatus: string,
+    nextUrgency: string
+  ) => {
+    setTab(nextTab);
+    setStatusFilter(nextStatus);
+    setUrgency(nextUrgency);
+    setQuery("");
+    scrollToReferralList();
+  };
 
   const respondReferral = async (
     referralId: string,
@@ -120,8 +139,9 @@ export default function DashboardPage() {
     const adminQuery = query.trim().toLowerCase();
     const filteredAdmin = (allReferrals ?? []).filter(
       (r) =>
-        (urgency === "ALL" || r.urgency === urgency) &&
+        (urgency === "ALL" || (urgency === "HIGH" ? r.urgency !== "ROUTINE" : r.urgency === urgency)) &&
         (statusFilter === "ALL" || (r.status ?? "PENDING") === statusFilter) &&
+        (!exceptionsOnly || !!r.escalation_exception_reason) &&
         (!adminQuery ||
           [
             r.referral_id,
@@ -160,30 +180,58 @@ export default function DashboardPage() {
                 value={allReferrals.length}
                 icon={<ArrowDownLeft className="w-5 h-5 text-teal-600 dark:text-teal-400" />}
                 accent="bg-teal-500/10"
+                onClick={() => {
+                  setUrgency("ALL");
+                  setStatusFilter("ALL");
+                  setExceptionsOnly(false);
+                  setQuery("");
+                  scrollToReferralList();
+                }}
               />
               <Stat
                 label="Emergency & Urgent"
                 value={allReferrals.filter((r) => r.urgency !== "ROUTINE").length}
                 icon={<BellRing className="w-5 h-5 text-rose-600 dark:text-rose-400" />}
                 accent="bg-rose-500/10"
+                onClick={() => {
+                  setUrgency("HIGH");
+                  setStatusFilter("ALL");
+                  setExceptionsOnly(false);
+                  setQuery("");
+                  scrollToReferralList();
+                }}
               />
               <Stat
                 label="Accepted Referrals"
                 value={`${allReferrals.filter((r) => r.status === "ACCEPTED").length}/${allReferrals.length}`}
                 icon={<CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}
                 accent="bg-emerald-500/10"
+                onClick={() => {
+                  setUrgency("ALL");
+                  setStatusFilter("ACCEPTED");
+                  setExceptionsOnly(false);
+                  setQuery("");
+                  scrollToReferralList();
+                }}
               />
               <Stat
                 label="Escalation Exceptions"
                 value={allReferrals.filter((r) => !!r.escalation_exception_reason).length}
                 icon={<FileText className="w-5 h-5 text-amber-600 dark:text-amber-400" />}
                 accent="bg-amber-500/10"
+                onClick={() => {
+                  setUrgency("ALL");
+                  setStatusFilter("ALL");
+                  setExceptionsOnly(true);
+                  setQuery("");
+                  scrollToReferralList();
+                }}
               />
             </div>
 
             <ReferralCharts incoming={allReferrals} outgoing={allReferrals} />
 
-            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div id="referral-list" className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden scroll-mt-24">
               <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3 sm:items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
                 <div className="text-sm sm:text-base font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
                   All Network Referrals ({filteredAdmin.length})
@@ -208,6 +256,7 @@ export default function DashboardPage() {
                     <option value="ALL">All urgencies</option>
                     <option value="EMERGENCY">Emergency</option>
                     <option value="URGENT">Urgent</option>
+                    <option value="HIGH">Emergency &amp; urgent</option>
                     <option value="ROUTINE">Routine</option>
                   </select>
                   <select
@@ -221,6 +270,15 @@ export default function DashboardPage() {
                     <option value="ACCEPTED">Accepted</option>
                     <option value="REJECTED">Rejected</option>
                   </select>
+                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={exceptionsOnly}
+                      onChange={(e) => setExceptionsOnly(e.target.checked)}
+                      className="accent-teal-600"
+                    />
+                    Escalation exceptions only
+                  </label>
                 </div>
               </div>
 
@@ -248,9 +306,15 @@ export default function DashboardPage() {
                     )}
                     {filteredAdmin.map((r) => (
                       <tr key={r.referral_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                        <td className="px-5 py-4 font-mono text-sm font-semibold">{r.referral_id}</td>
+                        <td className="px-5 py-4 font-mono text-sm font-semibold">
+                          <Link href={`/referrals/${encodeURIComponent(r.referral_id)}`} className="text-teal-700 hover:underline dark:text-teal-300">
+                            {r.referral_id}
+                          </Link>
+                        </td>
                         <td className="px-5 py-4">
-                          <div className="text-base font-semibold text-slate-900 dark:text-white">{r.patient_name}</div>
+                          <Link href={`/referrals/${encodeURIComponent(r.referral_id)}`} className="text-base font-semibold text-slate-900 hover:text-teal-700 dark:text-white dark:hover:text-teal-300">
+                            {r.patient_name}
+                          </Link>
                           <div className="text-sm text-slate-500 dark:text-slate-400">
                             {r.patient_age}y · {r.patient_gender}
                             {r.patient_mrn ? ` · ${r.patient_mrn}` : ""}
@@ -312,7 +376,8 @@ export default function DashboardPage() {
   const pendingOutgoing = outgoing.filter((r) => (r.status ?? "PENDING") === "PENDING");
   const failedOutgoing = outgoing.filter((r) => !r.notification_delivered);
 
-  const rawList = tab === "INCOMING" ? incoming : outgoing;
+  const rawList =
+    tab === "INCOMING" ? incoming : tab === "OUTGOING" ? outgoing : allHospitalReferrals;
   const sortedList =
     tab === "INCOMING"
       ? [...rawList].sort((a, b) => {
@@ -326,7 +391,7 @@ export default function DashboardPage() {
   const q = query.trim().toLowerCase();
   const filtered = sortedList.filter(
     (r) =>
-      (urgency === "ALL" || r.urgency === urgency) &&
+      (urgency === "ALL" || (urgency === "HIGH" ? r.urgency !== "ROUTINE" : r.urgency === urgency)) &&
       (statusFilter === "ALL" || (r.status ?? "PENDING") === statusFilter) &&
       (!q ||
         [
@@ -402,6 +467,7 @@ export default function DashboardPage() {
                   sub="Hospital activity"
                   icon={<FileText className="w-5 h-5 text-teal-600 dark:text-teal-400" />}
                   accent="bg-teal-500/10"
+                  onClick={() => showHospitalReferrals("ALL", "ALL", "ALL")}
                 />
                 <Stat
                   compact
@@ -411,6 +477,7 @@ export default function DashboardPage() {
                   highlight={pendingIncoming.length > 0}
                   icon={<BellRing className="w-5 h-5 text-rose-600 dark:text-rose-400" />}
                   accent="bg-rose-500/10"
+                  onClick={() => showHospitalReferrals("ALL", "PENDING", "ALL")}
                 />
                 <Stat
                   compact
@@ -419,6 +486,7 @@ export default function DashboardPage() {
                   sub="Approved admissions"
                   icon={<CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}
                   accent="bg-emerald-500/10"
+                  onClick={() => showHospitalReferrals("ALL", "ACCEPTED", "ALL")}
                 />
                 <Stat
                   compact
@@ -427,6 +495,7 @@ export default function DashboardPage() {
                   sub="Emergency & urgent"
                   icon={<Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />}
                   accent="bg-amber-500/10"
+                  onClick={() => showHospitalReferrals("ALL", "ALL", "HIGH")}
                 />
               </div>
 
@@ -435,9 +504,13 @@ export default function DashboardPage() {
           </div>
 
           {/* DIV 2 (RIGHT): Incoming (first) & Outgoing Tabs Section */}
-          <div className="md:col-span-7 bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div id="referral-list" className="md:col-span-7 bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden scroll-mt-24">
             <div className="p-5 border-b border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50/70 dark:bg-slate-800/40">
               <div className="flex flex-wrap items-center gap-2.5">
+                <TabButton active={tab === "ALL"} onClick={() => setTab("ALL")}>
+                  <FileText className="w-4 h-4" />
+                  <span>All ({allHospitalReferrals.length})</span>
+                </TabButton>
                 <TabButton
                   active={tab === "INCOMING"}
                   onClick={() => setTab("INCOMING")}
@@ -488,6 +561,7 @@ export default function DashboardPage() {
                   <option value="EMERGENCY">Emergency</option>
                   <option value="URGENT">Urgent</option>
                   <option value="ROUTINE">Routine</option>
+                  <option value="HIGH">Emergency &amp; urgent</option>
                 </select>
                 <select
                   value={statusFilter}
@@ -525,14 +599,16 @@ export default function DashboardPage() {
                   {rawList.length === 0
                     ? tab === "INCOMING"
                       ? "No referrals have been directed to your hospital yet."
-                      : "Your hospital has not submitted any referrals yet."
+                      : tab === "OUTGOING"
+                        ? "Your hospital has not submitted any referrals yet."
+                        : "Your hospital has no referrals yet."
                     : "No referrals match your search or filters."}
                 </p>
               </div>
             ) : (
               <ul className="divide-y divide-slate-200 dark:divide-slate-800">
                 {filtered.map((r) => {
-                  const isIncoming = tab === "INCOMING";
+                  const isIncoming = r.receiving_hospital_id === user.hospital_id;
                   const status = r.status ?? "PENDING";
                   const isPendingIncoming = isIncoming && status === "PENDING";
                   const isBusy = busyId === r.referral_id;
@@ -740,6 +816,7 @@ function Stat({
   compact = false,
   icon,
   accent,
+  onClick,
 }: {
   label: string;
   value: React.ReactNode;
@@ -748,10 +825,14 @@ function Stat({
   compact?: boolean;
   icon: React.ReactNode;
   accent: string;
+  onClick: () => void;
 }) {
   return (
-    <div
-      className={`${
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`View ${label.toLowerCase()} referrals`}
+      className={`block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 hover:-translate-y-0.5 hover:border-teal-500/60 hover:shadow-md transition ${
         compact
           ? "bg-slate-50/85 dark:bg-slate-800/45 p-4 rounded-xl"
           : "bg-white/92 dark:bg-slate-900/92 backdrop-blur-md p-5 rounded-2xl"
@@ -767,7 +848,10 @@ function Stat({
       </div>
       <div className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2">{value}</div>
       {sub && <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">{sub}</div>}
-    </div>
+      <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
+        View referrals <ChevronRight className="w-3.5 h-3.5" />
+      </div>
+    </button>
   );
 }
 
