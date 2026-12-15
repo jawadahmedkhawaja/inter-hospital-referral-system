@@ -56,6 +56,7 @@ export default function NewReferralPage() {
   const [options, setOptions] = useState<ReceivingOption[] | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<ReferralField, string>>>({});
+  const [touched, setTouched] = useState<Partial<Record<ReferralField, boolean>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
@@ -80,19 +81,42 @@ export default function NewReferralPage() {
 
   if (!user || user.role !== "HOSPITAL_INCHARGE" || !options) return <ReferralFormSkeleton />;
 
+  const fieldError = (field: ReferralField, values: FormState) => {
+    const result = validateReferralInput(values, user.hospital_id);
+    return result.valid ? undefined : result.issues.find((issue) => issue.field === field)?.message;
+  };
+
   const set = (field: ReferralField, value: string) => {
+    const next = {
+      ...form,
+      [field]: value,
+      ...(field === "receiving_hospital_id" ? { destination_department_id: "" } : {}),
+    };
     setForm((f) => ({
       ...f,
       [field]: value,
       ...(field === "receiving_hospital_id" ? { destination_department_id: "" } : {}),
     }));
-    if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
+    setFormError(null);
+    if (touched[field]) setErrors((current) => ({ ...current, [field]: fieldError(field, next) }));
+    if (field === "receiving_hospital_id" && touched.destination_department_id) {
+      setErrors((current) => ({ ...current, destination_department_id: fieldError("destination_department_id", next) }));
+    }
+  };
+
+  const blurField = (field: ReferralField) => {
+    setTouched((current) => ({ ...current, [field]: true }));
+    setErrors((current) => ({ ...current, [field]: fieldError(field, form) }));
   };
 
   const applyIssues = (issues: ValidationIssue[]) => {
     const map: Partial<Record<ReferralField, string>> = {};
     for (const i of issues) map[i.field] ??= i.message;
     setErrors(map);
+    setTouched((current) => ({
+      ...current,
+      ...Object.fromEntries(issues.map((issue) => [issue.field, true])),
+    }));
     const first = issues[0]?.field;
     if (first) document.getElementById(first)?.focus();
   };
@@ -195,6 +219,7 @@ export default function NewReferralPage() {
                 setResult(null);
                 setForm(EMPTY);
                 setErrors({});
+                setTouched({});
               }}
               className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold cursor-pointer"
             >
@@ -225,19 +250,30 @@ export default function NewReferralPage() {
             maxLength={rule.max}
             placeholder={placeholder}
             onChange={(e) => set(field, e.target.value)}
+            onBlur={() => blurField(field)}
             aria-invalid={!!err}
-            aria-describedby={`${field}-hint`}
+            aria-describedby={err ? `${field}-hint` : undefined}
             className={inputClass(!!err)}
           />
         ) : (
           <input
             id={field}
             value={form[field]}
-            maxLength={rule.max}
+            type={field === "contact_number" ? "tel" : "text"}
+            inputMode={field === "contact_number" ? "numeric" : undefined}
+            maxLength={field === "contact_number" ? 15 : rule.max}
             placeholder={placeholder}
-            onChange={(e) => set(field, e.target.value)}
+            onChange={(e) =>
+              set(
+                field,
+                field === "contact_number"
+                  ? e.target.value.replace(/\D/g, "").slice(0, 15)
+                  : e.target.value
+              )
+            }
+            onBlur={() => blurField(field)}
             aria-invalid={!!err}
-            aria-describedby={`${field}-hint`}
+            aria-describedby={err ? `${field}-hint` : undefined}
             className={inputClass(!!err)}
           />
         )}
@@ -264,7 +300,9 @@ export default function NewReferralPage() {
           value={form[field]}
           disabled={disabled}
           onChange={(e) => set(field, e.target.value)}
+          onBlur={() => blurField(field)}
           aria-invalid={!!err}
+          aria-describedby={err ? `${field}-error` : undefined}
           className={`${inputClass(!!err)} disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-400`}
         >
           <option value="">{placeholder}</option>
@@ -274,7 +312,7 @@ export default function NewReferralPage() {
             </option>
           ))}
         </select>
-        {err && <p className="text-[11px] mt-1 text-rose-600 font-medium">{err}</p>}
+        {err && <p id={`${field}-error`} className="text-[11px] mt-1 text-rose-600 font-medium">{err}</p>}
       </div>
     );
   };
@@ -338,16 +376,20 @@ export default function NewReferralPage() {
               </label>
               <input
                 id="age"
-                type="number"
-                min={0}
+                type="text"
+                min={1}
                 max={130}
                 inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={3}
                 value={form.age}
-                onChange={(e) => set("age", e.target.value)}
+                onChange={(e) => set("age", e.target.value.replace(/\D/g, "").slice(0, 3))}
+                onBlur={() => blurField("age")}
                 aria-invalid={!!errors.age}
+                aria-describedby={errors.age ? "age-error" : undefined}
                 className={inputClass(!!errors.age)}
               />
-              {errors.age && <p className="text-[11px] mt-1 text-rose-600 font-medium">{errors.age}</p>}
+              {errors.age && <p id="age-error" className="text-[11px] mt-1 text-rose-600 font-medium">{errors.age}</p>}
             </div>
             {selectField(
               "gender",
@@ -360,7 +402,7 @@ export default function NewReferralPage() {
               "Select…"
             )}
           </div>
-          {textField("contact_number", false, "+92-300-0000000")}
+          {textField("contact_number", false, "923001234567")}
           {textField("national_id_or_mrn")}
         </Section>
 

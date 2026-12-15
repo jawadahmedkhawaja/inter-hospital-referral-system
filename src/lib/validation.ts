@@ -44,7 +44,7 @@ interface TextRule {
 /** Text field rules — also used by the form to render labels and length counters. */
 export const TEXT_RULES: Partial<Record<ReferralField, TextRule>> = {
   patient_name: { label: "Patient full name", min: 2, max: MAX_SHORT, required: true, hint: "As shown on the patient's ID or hospital record." },
-  contact_number: { label: "Emergency contact number", min: 7, max: 30, required: true, hint: "Patient or attendant phone number." },
+  contact_number: { label: "Emergency contact number", min: 0, max: 15, required: true, hint: "Enter 7-15 digits only." },
   national_id_or_mrn: { label: "National ID / MRN", min: 0, max: 60, required: false, hint: "Optional, but helps the receiving hospital match records." },
   presenting_condition: { label: "Presenting condition / provisional diagnosis", min: 5, max: MAX_LONG, required: true, hint: "Chief complaint and working diagnosis." },
   referral_reason: { label: "Reason for referral", min: 5, max: MAX_LONG, required: true, hint: "Why the patient needs the receiving hospital's care." },
@@ -71,17 +71,20 @@ export function validateReferralInput(
     text[field] = value;
     if (!value) {
       if (rule.required) issues.push({ field, message: `${rule.label} is required.` });
-    } else if (value.length < rule.min) {
+    } else if (field !== "contact_number" && value.length < rule.min) {
       issues.push({ field, message: `${rule.label} must be at least ${rule.min} characters.` });
     } else if (value.length > rule.max) {
       issues.push({ field, message: `${rule.label} must be ${rule.max} characters or fewer.` });
+    }
+    if (field === "contact_number" && value && !/^\d{7,15}$/.test(value)) {
+      issues.push({ field, message: "Enter a phone number using 7-15 digits only." });
     }
   }
 
   const ageText = asText(raw.age);
   const age = Number(ageText);
-  if (!ageText || !Number.isInteger(age) || age < 0 || age > 130) {
-    issues.push({ field: "age", message: "Enter the patient's age as a whole number between 0 and 130." });
+  if (!/^\d+$/.test(ageText) || !Number.isInteger(age) || age < 1 || age > 130) {
+    issues.push({ field: "age", message: "Enter the patient's age as a whole number between 1 and 130." });
   }
 
   const gender = asText(raw.gender);
