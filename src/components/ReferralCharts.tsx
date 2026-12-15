@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 interface ChartReferralItem {
   urgency: "ROUTINE" | "URGENT" | "EMERGENCY";
@@ -73,7 +74,12 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
             if (unified) {
               const h = Math.round((totalCount / maxUrgency) * 100);
               return (
-                <div key={key} className="flex flex-col items-center gap-2 flex-1">
+                <Link
+                  key={key}
+                  href={referralsHref({ urgency: key })}
+                  aria-label={`View ${c.label.toLowerCase()} referrals`}
+                  className="flex flex-col items-center gap-2 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition"
+                >
                   <div className="flex flex-col items-center justify-end gap-1 h-24 w-10">
                     <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{totalCount}</span>
                     <div
@@ -82,14 +88,19 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
                     />
                   </div>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{c.label}</span>
-                </div>
+                </Link>
               );
             }
 
             const inH = Math.round((inCount / maxUrgency) * 100);
             const outH = Math.round((outCount / maxUrgency) * 100);
             return (
-              <div key={key} className="flex flex-col items-center gap-2 flex-1">
+              <Link
+                key={key}
+                href={referralsHref({ urgency: key })}
+                aria-label={`View ${c.label.toLowerCase()} referrals`}
+                className="flex flex-col items-center gap-2 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition"
+              >
                 <div className="flex items-end gap-2 h-24 w-full justify-center">
                   <div className="flex flex-col items-center gap-1 w-7">
                     <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{inCount}</span>
@@ -107,7 +118,7 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
                   </div>
                 </div>
                 <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{c.label}</span>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -136,7 +147,11 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
             deptStats.map(([dept, count]) => {
               const pct = Math.round((count / maxDept) * 100);
               return (
-                <div key={dept} className="space-y-1.5">
+                <Link
+                  key={dept}
+                  href={referralsHref({ department: dept })}
+                  className="block space-y-1.5 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition"
+                >
                   <div className="flex items-center justify-between text-sm sm:text-base">
                     <span className="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">{dept}</span>
                     <span className="font-mono font-bold text-slate-900 dark:text-white">{count}</span>
@@ -147,7 +162,7 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
                       style={{ width: `${Math.max(10, pct)}%` }}
                     />
                   </div>
-                </div>
+                </Link>
               );
             })
           )}
@@ -161,6 +176,11 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
 
         <div className="mt-4 flex items-center justify-center gap-5 flex-1">
           <div className="relative w-26 h-26 flex items-center justify-center shrink-0">
+            <Link
+              href={referralsHref(unified ? { status: "ACCEPTED" } : { notification: "DELIVERED" })}
+              aria-label={unified ? "View accepted referrals" : "View referrals with delivered notifications"}
+              className="rounded-full focus-visible:outline-2 focus-visible:outline-teal-600"
+            >
             <svg className="w-26 h-26 -rotate-90" viewBox="0 0 100 100">
               <circle
                 cx="50"
@@ -183,41 +203,42 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
                 strokeDashoffset={dashOffset}
               />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
+            </Link>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span className="text-2xl font-bold text-slate-900 dark:text-white">{donutPct}%</span>
             </div>
           </div>
 
           {unified ? (
             <div className="space-y-2 text-sm sm:text-base">
-              <div className="flex items-center gap-2">
+              <Link href={referralsHref({ status: "ACCEPTED" })} className="flex items-center gap-2 hover:underline">
                 <span className="w-3 h-3 rounded-full bg-teal-600 shrink-0" />
                 <span className="text-slate-600 dark:text-slate-300">Accepted:</span>
                 <span className="font-bold text-slate-900 dark:text-white">{primaryCount}</span>
-              </div>
-              <div className="flex items-center gap-2">
+              </Link>
+              <Link href={referralsHref({ status: "PENDING" })} className="flex items-center gap-2 hover:underline">
                 <span className="w-3 h-3 rounded-full bg-amber-500 shrink-0" />
                 <span className="text-slate-600 dark:text-slate-300">Pending:</span>
                 <span className="font-bold text-slate-900 dark:text-white">{pendingCount}</span>
-              </div>
-              <div className="flex items-center gap-2">
+              </Link>
+              <Link href={referralsHref({ status: "REJECTED" })} className="flex items-center gap-2 hover:underline">
                 <span className="w-3 h-3 rounded-full bg-rose-500 shrink-0" />
                 <span className="text-slate-600 dark:text-slate-300">Rejected:</span>
                 <span className="font-bold text-slate-900 dark:text-white">{rejectedCount}</span>
-              </div>
+              </Link>
             </div>
           ) : (
             <div className="space-y-2.5 text-sm sm:text-base">
-              <div className="flex items-center gap-2">
+              <Link href={referralsHref({ notification: "DELIVERED" })} className="flex items-center gap-2 hover:underline">
                 <span className="w-3 h-3 rounded-full bg-teal-600 shrink-0" />
                 <span className="text-slate-600 dark:text-slate-300">Delivered:</span>
                 <span className="font-bold text-slate-900 dark:text-white">{primaryCount}</span>
-              </div>
-              <div className="flex items-center gap-2">
+              </Link>
+              <Link href={referralsHref({ notification: "FAILED" })} className="flex items-center gap-2 hover:underline">
                 <span className="w-3 h-3 rounded-full bg-rose-500 shrink-0" />
                 <span className="text-slate-600 dark:text-slate-300">Failed:</span>
                 <span className="font-bold text-slate-900 dark:text-white">{pendingCount}</span>
-              </div>
+              </Link>
               <div className="text-sm text-slate-500 dark:text-slate-400 pt-1">
                 Total referrals: {totalRecords}
               </div>
@@ -227,4 +248,9 @@ export default function ReferralCharts({ incoming, outgoing, unified = false }: 
       </div>
     </div>
   );
+}
+
+function referralsHref(filters: Record<string, string>) {
+  const params = new URLSearchParams({ scope: "all", ...filters });
+  return `/referrals?${params.toString()}`;
 }

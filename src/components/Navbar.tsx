@@ -7,6 +7,7 @@ import {
   Bell,
   CheckCheck,
   FilePlus2,
+  FileText,
   LayoutDashboard,
   LogOut,
   ShieldCheck,
@@ -146,6 +147,7 @@ export default function Navbar() {
 
             <nav className="hidden md:flex items-center gap-1 shrink-0">
               {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-[18px] h-[18px] shrink-0" />, pathname === "/")}
+              {navLink("/referrals", "Referrals", <FileText className="w-[18px] h-[18px] shrink-0" />, pathname.startsWith("/referrals") && pathname !== "/referrals/new")}
               {!isAdmin &&
                 navLink("/referrals/new", "New Referral", <FilePlus2 className="w-[18px] h-[18px] shrink-0" />, pathname === "/referrals/new")}
               {navLink(
@@ -254,6 +256,7 @@ export default function Navbar() {
         {/* Mobile nav */}
         <nav className="md:hidden flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto">
           {navLink("/", isAdmin ? "Overview" : "Dashboard", <LayoutDashboard className="w-5 h-5" />, pathname === "/")}
+          {navLink("/referrals", "Referrals", <FileText className="w-5 h-5" />, pathname.startsWith("/referrals") && pathname !== "/referrals/new")}
           {!isAdmin && navLink("/referrals/new", "New Referral", <FilePlus2 className="w-5 h-5" />, pathname === "/referrals/new")}
           {navLink("/admin", isAdmin ? "Network & Audit" : "My Hospital & Logs", <ShieldCheck className="w-5 h-5" />, pathname.startsWith("/admin"))}
         </nav>
